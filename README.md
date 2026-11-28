@@ -69,7 +69,11 @@ The Team Builder has a **Playthrough** mode (every mainline game from Red/Blue t
 - **Prices:** TCGplayer (US) and Cardmarket (EU, converted at the ECB rate) side by side, with their average and spread, for every finish of a card. Live prices come from TCGdex for the cards you open (cached a day, kept out of sync). Deck costs, the cost to finish a deck from your collection, cheaper prints of the same card, and collection value use a TCGplayer snapshot: `npm run fetch:prices` (tcgcsv.com, run after `fetch:tcg`; about 450 requests, cached for the day). PriceCharting and eBay sold prices need paid or approved access, so they aren't in.
 - **Meta:** popular decks in Standard, Expanded and GLC from recent online tournaments on [Limitless](https://play.limitlesstcg.com/): archetypes by share, win rate or cost, with what share of an archetype's lists play each card and how many copies they usually run. Each archetype has its best-finishing lists, which start a deck in one tap, as listed or as a **budget version** (each card swapped for its cheapest print that plays the same). Data: `npm run fetch:meta` (after `fetch:tcg`; no key needed; it paces itself to Limitless's 50 requests per 5 minutes and caches finished events in `node_modules/.cache/limitless`). Player names aren't kept.
 - **Weekly refresh:** `.github/workflows/tcg-data.yml` runs `fetch:tcg`, `fetch:prices` and `fetch:meta` every Monday, commits what changed and redeploys. It won't commit if the card pool or prices shrink by more than 5%, or decklists by half. Bulbapedia blocks GitHub's runners, so banlists only refresh on local runs.
-- Coming next: deck suggestions against the archetype (see `docs/ROADMAP.md`).
+- **Suggestions** (in each deck):
+  - The deck is matched to its closest archetype (or one you pick) and compared with its tournament lists: core cards you're missing or play fewer of, and cards those lists rarely play.
+  - Roles the deck is short on (draw, Pokémon search, switching, gust) get the cards the format actually plays for them.
+  - Cards that are illegal, unowned or pricey get same-role replacements, ranked owned first, then popular, then cheap.
+  - Every item has a one-tap fix.
 
 Ideas next: Unbound move tutors and custom-ability descriptions, Renegade Platinum evolution changes and encounters, a Pokémon Champions ruleset.
 

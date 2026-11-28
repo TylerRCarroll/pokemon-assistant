@@ -12,6 +12,7 @@ import { FORMATS, formatInfo, type FormatId } from '../../tcg/formats';
 import { ROLE_LABEL, ROLE_TIP, rolesOf, type Role } from '../../tcg/roles';
 import type { EnergyType } from '../../tcg/types';
 import { CardImage, EnergyIcon } from './bits';
+import { AdvicePanel } from './AdvicePanel';
 import { CardSearchBox } from './CardSearchBox';
 import { quoteFor, useCheaperPrints, useLivePrices, useSnapshot, type CheaperPrint } from './usePrices';
 import { copyOrSave } from './share';
@@ -164,6 +165,7 @@ export function DeckEditor() {
       <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
         <div className="min-w-0 space-y-4">
           {tcg && <CardSearchBox tcg={tcg} format={deck.format} placeholder="Add a card by name…" onPick={(r) => add(r.i)} />}
+          {tcg && entries && entries.length > 0 && <AdvicePanel deck={deck} entries={entries} tcg={tcg} snap={snap} />}
           {!entries ? (
             <p className="text-sm text-slate-500">Loading…</p>
           ) : !entries.length ? (

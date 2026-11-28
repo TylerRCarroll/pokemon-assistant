@@ -149,9 +149,9 @@ Battles are seeded and logged, so any battle can be replayed or rewound exactly.
 2. **Collection and deck planner (done).** A synced collection (`pokeplanner:tcg-collection`) and decks (`pokeplanner:tcg-decks`), both merged in backup and Gist sync. Decks import and export the TCG Live text format. Checks for 60 cards, copy limits, ACE SPEC, Radiant, format legality and GLC's type rule, plus opening-hand odds and a role breakdown (draw, search, switching, gust...).
 3. **Prices (done).** TCGplayer and Cardmarket from TCGdex at runtime, plus a tcgcsv snapshot at build time. Each source is shown alongside an average, along with deck cost and collection value. PriceCharting and eBay are slots for later.
 4. **Popular decks (done).** Limitless tournament data (no key needed) for Standard, Expanded and GLC: archetype share and win rate, card inclusion rates, sample lists, and "start a deck from this". Precon/budget decks too.
-5. **Suggestions and replacements.** Compare a deck to its archetype, flag structural gaps, and suggest same-role swaps that prefer owned and cheaper cards.
+5. **Suggestions and replacements (done).** Compare a deck to its archetype, flag structural gaps, and suggest same-role swaps that prefer owned and cheaper cards.
 
-**Known gaps:** TCGdex has no card lists for a few sets (Generations Radiant Collection, Jumbo cards, a few promo sets). The newest set's regulation marks lag behind its release.
+**Known gaps:** no official precon lists (League Battle Decks, ex Battle Decks), which would need entering by hand. Popular decks come from online grassroots events, not majors. TCGdex has no card lists for a few sets (Generations Radiant Collection, Jumbo cards, a few promo sets). The newest set's regulation marks lag behind its release.
 
 ## Backlog (small or offered earlier)
 

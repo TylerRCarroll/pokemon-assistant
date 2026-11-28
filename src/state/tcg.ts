@@ -64,6 +64,8 @@ export interface TcgDeck {
   format: FormatId;
   cards: DeckCard[];
   notes?: string;
+  /** the archetype suggestions compare against, when picked by hand (otherwise the closest one) */
+  archetype?: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -72,7 +74,7 @@ interface DecksState {
   decks: TcgDeck[];
   deleted: Record<string, number>;
   createDeck: (name: string, format: FormatId, cards?: DeckCard[]) => string;
-  updateDeck: (id: string, patch: Partial<Pick<TcgDeck, 'name' | 'format' | 'cards' | 'notes'>>) => void;
+  updateDeck: (id: string, patch: Partial<Pick<TcgDeck, 'name' | 'format' | 'cards' | 'notes' | 'archetype'>>) => void;
   /** Set a card's count in a deck (0 takes it out) */
   setCount: (id: string, cardId: string, count: number) => void;
   deleteDeck: (id: string) => void;
