@@ -59,6 +59,12 @@ describe('DeckResolver.parse', () => {
     expect(wrong.cards[0].id).toBe('sv01-196');
     expect(wrong.guessed).toHaveLength(1);
   });
+  it('reads abbreviated Energy names on the right print', () => {
+    const unit = resolver.parse('2 Unit Energy FDY FLI 118');
+    expect(unit.unmatched).toEqual([]);
+    expect(byId.get(unit.cards[0].id)?.n).toMatch(/^Unit Energy/);
+    expect(unit.cards[0].id).toBe('sm6-118');
+  });
   it('reads TCG Live promo codes', () => {
     const promo = resolver.parse('1 Mimikyu ex PR-SV 4');
     expect(promo.cards).toEqual([{ id: 'svp-004', count: 1 }]);

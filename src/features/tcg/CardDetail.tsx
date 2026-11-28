@@ -78,7 +78,7 @@ export function CardDetail() {
           {c.attacks?.map((a, i) => (
             <section key={`${a.name}${i}`} className={`${card} p-3`}>
               <div className="mb-1 flex items-center gap-2">
-                <EnergyCost cost={a.cost} />
+                <EnergyCost cost={a.cost ?? []} />
                 <span className="font-semibold">{a.name}</span>
                 {a.damage && <span className="ml-auto text-lg font-bold">{a.damage}</span>}
               </div>

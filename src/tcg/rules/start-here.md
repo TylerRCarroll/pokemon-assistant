@@ -7,7 +7,7 @@ The Pokémon Trading Card Game is a two-player game. Each player brings a deck o
 1. **Learn one turn.** Read [Setup & winning](/tcg/rules/setup) and [How a turn works](/tcg/rules/turn). Those two pages cover most of what happens in a game.
 2. **Play with a ready-made deck.** The *League Battle Decks* and *ex Battle Decks* are fixed 60-card lists. They're built to be played straight out of the box and cost little. In **TCG Live** you can also claim free starter decks and play them right away. The client enforces every rule for you, which makes it the easiest place to learn.
 3. **Look up cards as you meet them.** The **Cards** tab searches every English card. Each card page links the rule terms it uses (Bench, Special Conditions, and so on) back to this guide.
-4. **Watch what's winning.** The **Meta** tab (coming soon) shows the popular decks in Standard, Expanded and Gym Leader Challenge, with sample lists.
+4. **Watch what's winning.** The **Meta** tab shows the popular decks in Standard, Expanded and Gym Leader Challenge, with sample lists.
 5. **Build or tweak a deck.** The **Decks** tab checks a list against the format's rules. It shows the odds of a good opening hand and suggests swaps.
 
 ## Which format?

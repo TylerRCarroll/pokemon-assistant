@@ -46,7 +46,8 @@ export interface TcgSet {
 
 export interface Attack {
   name: string;
-  cost: EnergyType[];
+  /** missing for free attacks */
+  cost?: EnergyType[];
   damage?: string;
   effect?: string;
 }

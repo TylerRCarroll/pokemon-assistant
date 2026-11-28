@@ -17,7 +17,8 @@
     "fetch:trainers": "tsx scripts/fetch-trainers.ts",
     "icons": "tsx scripts/make-icons.ts",
     "fetch:tcg": "tsx scripts/fetch-tcg.ts",
-    "fetch:prices": "tsx scripts/fetch-prices.ts"
+    "fetch:prices": "tsx scripts/fetch-prices.ts",
+    "fetch:meta": "tsx scripts/fetch-meta.ts"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",

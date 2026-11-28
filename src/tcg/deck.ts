@@ -1,5 +1,5 @@
 // Deck checks: the format's rules (errors) and the shape of the deck (warnings and rules of thumb).
-import { illegalReason, isAceSpec, isPresumed, isRadiant, prizeCount } from './cards';
+import { illegalReason, isAceSpec, isPresumed, isRadiant, prizeCount } from './rows';
 import { allPrized, mulliganChance, openingChance } from './consistency';
 import { formatInfo, type FormatId } from './formats';
 import { rolesOf, type Role } from './roles';
@@ -189,7 +189,7 @@ export function analyzeDeck(entries: DeckEntry[]): DeckAnalysis {
     const missing = new Map<string, string[]>();
     for (const e of pokemon) {
       for (const a of e.card?.attacks ?? []) {
-        for (const t of a.cost) {
+        for (const t of a.cost ?? []) {
           if (t !== 'Colorless' && !provided.has(t)) missing.set(t, [...new Set([...(missing.get(t) ?? []), e.row.n])]);
         }
       }
@@ -205,8 +205,15 @@ export function analyzeDeck(entries: DeckEntry[]): DeckAnalysis {
   const mulligan = mulliganChance(basics);
 
   if (size >= 40) {
-    if (basics && mulligan > 0.25) {
-      issues.push({ level: 'warning', text: `${basics} Basic Pokémon: ${Math.round(mulligan * 100)}% of opening hands are mulligans. Around 10+ Basics keeps it under 15%.`, topic: 'setup' });
+    // tournament lists often run ~10 Basics (about 26% mulligans) and lean on search; warn past that
+    if (basics && mulligan >= 0.3) {
+      let enough = basics;
+      while (enough < 60 && mulliganChance(enough) >= 0.15) enough++;
+      issues.push({
+        level: 'warning',
+        text: `${basics} Basic Pokémon: ${Math.round(mulligan * 100)}% of opening hands are mulligans. Most decks run 10 or more; ${enough} would get it under 15%.`,
+        topic: 'setup',
+      });
     }
     if (draw < 6) issues.push({ level: 'warning', text: `Only ${draw} draw cards. Most decks play 8 or more (draw Supporters, draw Abilities).`, topic: 'trainers' });
     if (search < 4) issues.push({ level: 'warning', text: `Only ${search} Pokémon search Items. Most decks play 6 or more to find their attackers.`, topic: 'trainers' });

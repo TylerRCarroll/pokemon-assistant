@@ -121,6 +121,18 @@ describe('analyzeDeck', () => {
     expect(a.basicEnergy.Fire).toBe(10);
     expect(a.issues.some((i) => i.level === 'warning' && /Charizard ex evolves from Charmeleon/.test(i.text))).toBe(true);
   });
+  it('warns about mulligans only when they get common, and says how many Basics fix it', async () => {
+    const many = await entries([['me02.5-020', 10], ['mee-002', 50]]); // 10 Basics: ~26%, a normal list
+    expect(analyzeDeck(many).issues.some((i) => /mulligans/.test(i.text))).toBe(false);
+    const few = await entries([['me02.5-020', 4], ['mee-002', 56]]); // 4 Basics: ~40%
+    const warning = analyzeDeck(few).issues.find((i) => /mulligans/.test(i.text));
+    expect(warning?.text).toMatch(/^4 Basic Pokémon: \d+% .*; 14 would get it under 15%\.$/);
+  });
+  it('copes with free attacks, which have no cost in the data', async () => {
+    const deck = await entries([['sv06-099', 4]]); // Hisuian Growlithe
+    expect(deck[0].card?.attacks?.some((a) => !a.cost)).toBe(true);
+    expect(() => analyzeDeck(deck)).not.toThrow();
+  });
   it('lets Rare Candy stand in for a missing Stage 1', async () => {
     const deck = await entries([
       ['me02.5-020', 4],

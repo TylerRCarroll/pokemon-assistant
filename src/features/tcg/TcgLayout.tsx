@@ -3,7 +3,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 const TABS: { to: string; label: string; soon?: boolean }[] = [
   { to: '/tcg/rules', label: 'Rules' },
   { to: '/tcg/cards', label: 'Cards' },
-  { to: '/tcg/meta', label: 'Meta', soon: true },
+  { to: '/tcg/meta', label: 'Meta' },
   { to: '/tcg/decks', label: 'Decks' },
   { to: '/tcg/collection', label: 'Collection' },
   { to: '/tcg/prices', label: 'Prices' },

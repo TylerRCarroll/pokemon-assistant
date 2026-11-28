@@ -6,7 +6,7 @@
 //   4 Ultra Ball SVI 196
 //   Energy: 12
 //   8 Basic {P} Energy SVE 5
-import { legalIn, setOfId } from './cards';
+import { legalIn, setOfId } from './rows';
 import type { FormatId } from './formats';
 import type { IndexRow, TcgSet } from './types';
 
@@ -114,6 +114,10 @@ export class DeckResolver {
         // a slightly different name for the same print ("Professor's Research (Professor Turo)")
         inSets.find((r) => normNo(r.no) === normNo(number) && (normName(r.n).includes(n) || n.includes(normName(r.n))));
       if (hit) return { row: hit, exact: normName(hit.n) === n };
+      // abbreviated names on the same print: "Unit Energy FDY" is "Unit Energy Fighting Darkness Fairy"
+      const firstWord = (s: string) => normName(s.split(' ')[0]);
+      const abbreviated = inSets.find((r) => normNo(r.no) === normNo(number) && firstWord(r.n) === firstWord(name) && / [A-Z]{2,5}$/.test(name));
+      if (abbreviated) return { row: abbreviated, exact: true };
       const sameName = inSets.find((r) => normName(r.n) === n);
       if (sameName) return { row: sameName, exact: false };
     }

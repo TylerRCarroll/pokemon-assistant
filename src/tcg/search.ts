@@ -1,5 +1,5 @@
 import { matches } from '../lib/search';
-import { legalIn } from './cards';
+import { legalIn } from './rows';
 import type { FormatId } from './formats';
 import type { EnergyType, IndexRow, TcgSet } from './types';
 
