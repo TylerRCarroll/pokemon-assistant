@@ -1,0 +1,72 @@
+# Refreshes the Trading Card Game data once a week: the card pool and banlists (fetch:tcg) and the TCGplayer price
+# snapshot (fetch:prices). Commits the result when anything changed, then redeploys the site.
+# Live prices in the app don't depend on this; it keeps deck costs, collection value and new sets current.
+name: Refresh TCG data
+
+on:
+  schedule:
+    - cron: '0 9 * * 1' # Mondays, 09:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write # commit the refreshed data
+  actions: write # start the Pages deploy (a push made with GITHUB_TOKEN doesn't trigger it)
+
+concurrency:
+  group: tcg-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run fetch:tcg
+      - run: npm run fetch:prices
+
+      # a bad day at TCGdex or tcgcsv shouldn't wipe out the data: stop if either shrank by more than 5%
+      - name: Check nothing went missing
+        run: |
+          node -e '
+            const { execSync } = require("node:child_process");
+            const fs = require("node:fs");
+            const count = (json, pick) => pick(JSON.parse(json));
+            const checks = [
+              ["data-src/tcg/index.json", (d) => d.cards.length, "cards"],
+              ["data-src/tcg/prices.json", (d) => Object.keys(d.cards).length, "priced cards"],
+            ];
+            for (const [file, pick, what] of checks) {
+              const now = count(fs.readFileSync(file, "utf8"), pick);
+              const before = count(execSync(`git show HEAD:${file}`, { maxBuffer: 1 << 30 }).toString(), pick);
+              console.log(`${what}: ${before} -> ${now}`);
+              if (now < before * 0.95) { console.error(`${what} dropped by more than 5%; not committing`); process.exit(1); }
+            }
+          '
+
+      - run: npm test
+
+      - name: Commit if anything changed
+        id: commit
+        run: |
+          if git diff --quiet -- data-src/tcg; then
+            echo "No changes."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data-src/tcg
+          git commit -m "Refresh TCG card data and prices"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Redeploy the site
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
