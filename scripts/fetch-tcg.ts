@@ -357,9 +357,19 @@ async function main() {
 
   const all = bySet.flatMap((b) => b.cards);
   applyStandard(all, new Map(sets.map((s) => [s.id, s])));
-  const bans = await fetchBans();
+  // Bulbapedia turns away some hosts (GitHub's runners get a 403): then keep the last banlists we had
+  let checked = new Date().toISOString().slice(0, 10);
+  let bans: Omit<TcgBans, 'checked' | 'source'>;
+  try {
+    bans = await fetchBans();
+  } catch (e) {
+    const previous = JSON.parse(await readFile(`${OUT}/bans.json`, 'utf8')) as TcgBans;
+    warnings.push(`banlists: Bulbapedia unavailable (${(e as Error).message.slice(-40)}); kept the ones checked ${previous.checked}`);
+    checked = previous.checked;
+    bans = { expanded: previous.expanded, glc: previous.glc };
+  }
   applyBans(all, sets, bans);
-  const banFile: TcgBans = { checked: new Date().toISOString().slice(0, 10), source: BAN_SOURCES, ...bans };
+  const banFile: TcgBans = { checked, source: BAN_SOURCES, ...bans };
   await mkdir(OUT, { recursive: true });
   await writeFile(`${OUT}/bans.json`, JSON.stringify(banFile, null, 1));
 
