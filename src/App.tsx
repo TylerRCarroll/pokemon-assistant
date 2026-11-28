@@ -44,6 +44,7 @@ const router = createBrowserRouter([
           { path: 'decks', lazy: () => tcg().then((m) => ({ Component: m.DecksPage })) },
           { path: 'decks/:id', lazy: () => tcg().then((m) => ({ Component: m.DeckEditor })) },
           { path: 'collection', lazy: () => tcg().then((m) => ({ Component: m.CollectionPage })) },
+          { path: 'prices', lazy: () => tcg().then((m) => ({ Component: m.PricesPage })) },
         ],
       },
       { path: 'backup', element: <BackupPage /> },

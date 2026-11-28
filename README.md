@@ -66,7 +66,8 @@ The Team Builder has a **Playthrough** mode (every mainline game from Red/Blue t
   - *Copy for TCG Live* exports the list, saving a text file where the clipboard isn't available.
 - **Collection:** the cards you own, per print and finish (normal, holo, reverse, 1st Edition), with set completion. Decks show what you still need; any print that plays the same counts.
 - Decks and the collection are synced and backed up like teams (`pokeplanner:tcg-decks`, `pokeplanner:tcg-collection`).
-- Coming next: prices and popular decks (see `docs/ROADMAP.md`).
+- **Prices:** TCGplayer (US) and Cardmarket (EU, converted at the ECB rate) side by side, with their average and spread, for every finish of a card. Live prices come from TCGdex for the cards you open (cached a day, kept out of sync). Deck costs, the cost to finish a deck from your collection, cheaper prints of the same card, and collection value use a TCGplayer snapshot: `npm run fetch:prices` (tcgcsv.com, run after `fetch:tcg`; about 450 requests, cached for the day). PriceCharting and eBay sold prices need paid or approved access, so they aren't in.
+- Coming next: popular decks (see `docs/ROADMAP.md`).
 
 Ideas next: Unbound move tutors and custom-ability descriptions, Renegade Platinum evolution changes and encounters, a Pokémon Champions ruleset.
 

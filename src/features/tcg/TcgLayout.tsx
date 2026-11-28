@@ -6,7 +6,7 @@ const TABS: { to: string; label: string; soon?: boolean }[] = [
   { to: '/tcg/meta', label: 'Meta', soon: true },
   { to: '/tcg/decks', label: 'Decks' },
   { to: '/tcg/collection', label: 'Collection' },
-  { to: '/tcg/prices', label: 'Prices', soon: true },
+  { to: '/tcg/prices', label: 'Prices' },
 ];
 
 /** The Trading Card Game section: its own sub-navigation, separate from the video-game rulesets */

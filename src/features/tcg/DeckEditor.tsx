@@ -7,11 +7,13 @@ import { getSet, legalIn } from '../../tcg/cards';
 import { byTurn, pct } from '../../tcg/consistency';
 import { analyzeDeck, isBasicEnergy, validateDeck, type DeckEntry, type DeckIssue } from '../../tcg/deck';
 import { exportDeck } from '../../tcg/decklist';
+import { usd } from '../../tcg/prices';
 import { FORMATS, formatInfo, type FormatId } from '../../tcg/formats';
 import { ROLE_LABEL, ROLE_TIP, rolesOf, type Role } from '../../tcg/roles';
 import type { EnergyType } from '../../tcg/types';
 import { CardImage, EnergyIcon } from './bits';
 import { CardSearchBox } from './CardSearchBox';
+import { quoteFor, useCheaperPrints, useLivePrices, useSnapshot, type CheaperPrint } from './usePrices';
 import { copyOrSave } from './share';
 import { playKey, useDeckEntries, useOwnedForDeck, useTcg } from './useTcg';
 
@@ -40,6 +42,9 @@ export function DeckEditor() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [shared, setShared] = useState<string>();
   const [showOwned, setShowOwned] = useState(false);
+  const snap = useSnapshot();
+  const live = useLivePrices(deck?.cards.map((c) => c.id) ?? []);
+  const cheaper = useCheaperPrints(entries, tcg, snap);
 
   const analysis = useMemo(() => (entries ? analyzeDeck(entries) : undefined), [entries]);
   const format = deck?.format;
@@ -67,6 +72,25 @@ export function DeckEditor() {
   const copies = new Map<string, number>();
   for (const e of entries ?? []) copies.set(playKey(e), (copies.get(playKey(e)) ?? 0) + e.count);
   const missing = [...copies].reduce((n, [key, want]) => n + Math.max(0, want - (owned?.get(key) ?? 0)), 0);
+
+  // prices: live where TCGdex has answered, the snapshot otherwise
+  const unit = new Map<string, number | undefined>();
+  if (snap) for (const e of entries ?? []) unit.set(e.row.i, quoteFor(e.row, e.card, snap, live?.get(e.row.i)).usd);
+  let cost = 0;
+  let unpriced = 0;
+  for (const e of entries ?? []) {
+    const each = unit.get(e.row.i);
+    if (each === undefined) unpriced += e.count;
+    else cost += each * e.count;
+  }
+  // what the missing copies would cost, at the cheapest line of each plays-as card
+  let toFinish = 0;
+  for (const [key, want] of copies) {
+    const need = Math.max(0, want - (owned?.get(key) ?? 0));
+    const prices = (entries ?? []).filter((e) => playKey(e) === key).map((e) => unit.get(e.row.i)).filter((p): p is number => p !== undefined);
+    if (need && prices.length) toFinish += need * Math.min(...prices);
+  }
+  const livePriced = (entries ?? []).filter((e) => live?.get(e.row.i)?.tcgplayer || live?.get(e.row.i)?.cardmarket).length;
 
   const add = (cardId: string) => {
     const has = deck.cards.find((c) => c.id === cardId)?.count ?? 0;
@@ -175,7 +199,15 @@ export function DeckEditor() {
                           max={isBasicEnergy(e.row) ? 59 : info.maxCopies}
                           owned={showOwned ? owned?.get(playKey(e)) : undefined}
                           flag={flagged.get(e.row.i)}
+                          price={unit.get(e.row.i)}
+                          cheaper={cheaper?.get(e.row.i)}
                           onCount={(n) => setCount(deck.id, e.row.i, n)}
+                          onSwap={(to) => {
+                            const there = deck.cards.find((c) => c.id === to)?.count ?? 0;
+                            updateDeck(deck.id, {
+                              cards: [...deck.cards.filter((c) => c.id !== e.row.i && c.id !== to), { id: to, count: there + e.count }],
+                            });
+                          }}
                         />
                       ))}
                     </ul>
@@ -188,6 +220,26 @@ export function DeckEditor() {
 
         <aside className="space-y-4">
           <IssueList issues={issues} />
+          {snap && entries && entries.length > 0 && (
+            <div className={`${card} p-3 text-sm`}>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-semibold">Deck cost</span>
+                <span className="text-lg font-bold">≈ {usd(cost)}</span>
+              </div>
+              {showOwned && owned && (
+                <div className="flex items-baseline justify-between gap-2">
+                  <span>To finish it from your collection</span>
+                  <span className="font-semibold">≈ {usd(toFinish)}</span>
+                </div>
+              )}
+              <p className="mt-1 text-xs text-slate-500">
+                Average of TCGplayer and Cardmarket for the plain finish of each print: live for {livePriced} of {entries.length} cards, the rest
+                from the {snap.fetchedAt} snapshot.
+                {unpriced > 0 && ` ${unpriced} cards have no price.`}
+                {!showOwned && ' Tick “Compare with my collection” to see what finishing it would cost.'}
+              </p>
+            </div>
+          )}
           {analysis && analysis.total > 0 && <Breakdown a={analysis} />}
         </aside>
       </div>
@@ -202,7 +254,10 @@ function DeckLine({
   max,
   owned,
   flag,
+  price,
+  cheaper,
   onCount,
+  onSwap,
 }: {
   entry: DeckEntry;
   format: FormatId;
@@ -210,7 +265,10 @@ function DeckLine({
   max: number;
   owned?: number;
   flag?: DeckIssue['level'];
+  price?: number;
+  cheaper?: CheaperPrint;
   onCount: (n: number) => void;
+  onSwap: (toId: string) => void;
 }) {
   const { row, count, card: full } = entry;
   const set = getSet(row.s);
@@ -237,6 +295,7 @@ function DeckLine({
             </span>
           ))}
           {!isBasicEnergy(row) && <span title="Chance of having seen at least one by your second turn">T2 {pct(byTurn(copies, 2))}</span>}
+          {price !== undefined && <span title="Each, averaged across markets">{usd(price)}</span>}
           {owned !== undefined && (
             <span className={short ? 'font-medium text-red-700 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}>
               own {owned}
@@ -244,6 +303,14 @@ function DeckLine({
             </span>
           )}
         </div>
+        {cheaper && legalIn(cheaper.row, format) && (
+          <div className="text-[11px] text-emerald-700 dark:text-emerald-400">
+            Same card, cheaper print: {getSet(cheaper.row.s)?.code} {cheaper.row.no} at {usd(cheaper.usd)} (saves about {usd(price !== undefined ? Math.max(0, price - cheaper.usd) : cheaper.saves)} each){' '}
+            <button onClick={() => onSwap(cheaper.row.i)} className="underline">
+              Use it
+            </button>
+          </div>
+        )}
       </div>
       <div className="flex shrink-0 items-center gap-1">
         <button onClick={() => onCount(count - 1)} className={step} aria-label={`One fewer ${row.n}`}>

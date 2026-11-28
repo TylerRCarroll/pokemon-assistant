@@ -9,6 +9,8 @@ import { printsOf } from '../../tcg/search';
 import { CardImage, CardText, EnergyCost, EnergyIcon } from './bits';
 import { CardTile } from './CardsPage';
 import { QtyStepper } from './CollectionPage';
+import { PricePanel } from './PricePanel';
+import { useLivePrices, useSnapshot } from './usePrices';
 import type { TcgCard } from '../../tcg/types';
 
 export function CardDetail() {
@@ -16,6 +18,8 @@ export function CardDetail() {
   const { data: cardData, loading } = usePromise(() => getCard(id), [id]);
   const { data: index } = usePromise(loadIndex, []);
   const row = index?.cards.find((r) => r.i === id);
+  const snap = useSnapshot();
+  const live = useLivePrices(cardData ? [cardData.id] : []);
   const prints = useMemo(() => (index && cardData ? printsOf(index.cards, SETS, cardData.name).filter((r) => r.i !== id) : []), [index, cardData, id]);
 
   if (loading) return <p className="text-sm text-slate-500">Loading…</p>;
@@ -149,6 +153,7 @@ export function CardDetail() {
           </section>
 
           <MineAndDecks card={c} />
+          <PricePanel card={c} snap={snap} live={live?.get(c.id)} loading={!live?.has(c.id)} />
 
           <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
             <Info label="Set">

@@ -27,7 +27,7 @@ Paper and **Pokémon TCG Live** (the official free app for PC, Mac, iOS and Andr
 | --- | --- | --- |
 | Getting cards | Booster packs, Elite Trainer Boxes, battle decks, or buying **singles** (one card at a time) | Rewards, the Battle Pass, and codes from paper products |
 | Getting a specific card | Buy the single. That's usually far cheaper than opening packs. | **Craft** it with Crafting Credits |
-| Prices | Real money: see the **Prices** tab (coming soon) | No resale, so prices don't apply |
+| Prices | Real money: see the **Prices** tab | No resale, so prices don't apply |
 
 Every paper booster pack and box comes with a **code card** that unlocks the same product in TCG Live.
 

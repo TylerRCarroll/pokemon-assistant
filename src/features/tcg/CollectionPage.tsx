@@ -5,11 +5,13 @@ import { matches } from '../../lib/search';
 import { useCollectionStore, VARIANT_LABEL, type OwnedCard } from '../../state/tcg';
 import { getSet, SETS } from '../../tcg/cards';
 import { exportDeck } from '../../tcg/decklist';
+import { usd } from '../../tcg/prices';
 import type { IndexRow } from '../../tcg/types';
 import { CardImage } from './bits';
 import { CardSearchBox } from './CardSearchBox';
 import { ImportPanel } from './DecksPage';
 import { copyOrSave } from './share';
+import { useSnapshot } from './usePrices';
 import { useTcg } from './useTcg';
 
 export function CollectionPage() {
@@ -21,6 +23,10 @@ export function CollectionPage() {
   const [note, setNote] = useState<string>();
 
   const copies = owned.reduce((n, c) => n + c.qty, 0);
+  const snap = useSnapshot();
+  /** snapshot price of one copy in the finish you own */
+  const each = (o: OwnedCard) => snap?.cards[o.cardId]?.v[o.variant]?.[0];
+  const value = owned.reduce((n, o) => n + (each(o) ?? 0) * o.qty, 0);
   const groups = useMemo(() => {
     if (!tcg) return [];
     const bySet = new Map<string, { entry: OwnedCard; row: IndexRow }[]>();
@@ -53,6 +59,14 @@ export function CollectionPage() {
         <h1 className="mr-2 text-2xl font-bold">Collection</h1>
         <span className="text-sm text-slate-500">
           {new Set(owned.map((o) => o.cardId)).size} different cards · {copies} copies
+          {snap && value > 0 && (
+            <>
+              {' · worth about '}
+              <Link to="/tcg/prices" className="font-medium hover:underline">
+                {usd(value)}
+              </Link>
+            </>
+          )}
         </span>
         <button
           onClick={() => setImporting(!importing)}
@@ -123,6 +137,7 @@ export function CollectionPage() {
                     </Link>
                     <div className="text-[11px] text-slate-500">
                       {getSet(row.s)?.code} {row.no} · {VARIANT_LABEL[entry.variant]}
+                      {each(entry) !== undefined && ` · ${usd(each(entry))} each`}
                     </div>
                   </div>
                   <QtyStepper qty={entry.qty} onChange={(q) => setQty(entry.cardId, entry.variant, q)} label={row.n} />
