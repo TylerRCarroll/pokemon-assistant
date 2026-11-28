@@ -12,6 +12,9 @@ import { BackupPage } from './features/backup/BackupPage';
 import { TrainerPage } from './features/trainer/TrainerPage';
 import { TypesPage } from './features/types/TypesPage';
 
+// the Trading Card Game section is a second app: its card data and pages load when you first open it
+const tcg = () => import('./features/tcg');
+
 const router = createBrowserRouter([
   {
     path: '/',
@@ -30,6 +33,16 @@ const router = createBrowserRouter([
       // the battle engine is big: it loads with this page, not the app
       { path: 'battle', lazy: () => import('./features/battle/BattlePage').then((m) => ({ Component: m.BattlePage })) },
       { path: 'trainer', element: <TrainerPage /> },
+      {
+        path: 'tcg',
+        lazy: () => tcg().then((m) => ({ Component: m.TcgLayout })),
+        children: [
+          { index: true, element: <Navigate to="rules/start-here" replace /> },
+          { path: 'rules/:topic?', lazy: () => tcg().then((m) => ({ Component: m.RulesPage })) },
+          { path: 'cards', lazy: () => tcg().then((m) => ({ Component: m.CardsPage })) },
+          { path: 'cards/:id', lazy: () => tcg().then((m) => ({ Component: m.CardDetail })) },
+        ],
+      },
       { path: 'backup', element: <BackupPage /> },
     ],
   },

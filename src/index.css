@@ -5,3 +5,49 @@
 body {
   @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
 }
+
+/* The TCG rules guide is Markdown rendered by marked (src/features/tcg/RulesPage.tsx) */
+.rules-md {
+  @apply space-y-3 text-sm leading-relaxed;
+}
+.rules-md h1 {
+  @apply text-2xl font-bold;
+}
+.rules-md h2 {
+  @apply pt-2 text-lg font-semibold;
+}
+.rules-md h3 {
+  @apply font-semibold;
+}
+.rules-md a {
+  @apply font-medium text-blue-700 hover:underline dark:text-blue-400;
+}
+.rules-md ul {
+  @apply list-disc space-y-1 pl-5;
+}
+.rules-md ol {
+  @apply list-decimal space-y-1 pl-5;
+}
+.rules-md li > ul,
+.rules-md li > ol {
+  @apply mt-1;
+}
+.rules-md table {
+  @apply block w-full overflow-x-auto border-collapse text-left text-sm;
+}
+.rules-md th,
+.rules-md td {
+  @apply border border-slate-200 px-2 py-1 align-top dark:border-slate-700;
+}
+.rules-md th {
+  @apply bg-slate-100 font-semibold dark:bg-slate-800;
+}
+.rules-md blockquote {
+  @apply rounded border-l-4 border-amber-400 bg-amber-50 px-3 py-2 text-amber-900 dark:bg-amber-950 dark:text-amber-200;
+}
+.rules-md pre {
+  @apply overflow-x-auto rounded bg-slate-100 p-3 text-xs dark:bg-slate-800;
+}
+.rules-md code {
+  @apply font-mono text-xs;
+}

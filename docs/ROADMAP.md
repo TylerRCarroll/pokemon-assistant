@@ -140,6 +140,19 @@ Battles are seeded and logged, so any battle can be replayed or rewound exactly.
 
 ---
 
+## 7. Trading Card Game section
+
+**Goal:** help get into the Pokémon TCG (paper and TCG Live). A second app inside this one, under `/tcg`, with its own data layer (`src/tcg/`) and pages (`src/features/tcg/`).
+
+**Phases**
+1. **Rules and card database (done).** Every English card from TCGdex, legality per format with reasons, card pages, and the rules guide.
+2. **Collection and deck planner.** A synced collection (`pokeplanner:tcg-collection`) and decks (`pokeplanner:tcg-decks`), both merged in backup and Gist sync. Decks import and export the TCG Live text format. Checks for 60 cards, copy limits, ACE SPEC, Radiant, format legality and GLC's type rule, plus opening-hand odds and a role breakdown (draw, search, switching, gust...).
+3. **Prices.** TCGplayer and Cardmarket from TCGdex at runtime, plus a tcgcsv snapshot at build time. Each source is shown alongside an average, along with deck cost and collection value. PriceCharting and eBay are slots for later.
+4. **Popular decks.** Limitless tournament data (it needs an access key) for Standard, Expanded and GLC: archetype share and win rate, card inclusion rates, sample lists, and "start a deck from this". Precon/budget decks too.
+5. **Suggestions and replacements.** Compare a deck to its archetype, flag structural gaps, and suggest same-role swaps that prefer owned and cheaper cards.
+
+**Known gaps:** TCGdex has no card lists for a few sets (Generations Radiant Collection, Jumbo cards, a few promo sets). The newest set's regulation marks lag behind its release.
+
 ## Backlog (small or offered earlier)
 
 - **Unbound custom abilities:** show Unbound's own names (Drill Beak, Nine Lives, Icy Skin, Bellow, …), each calculating as its stand-in ability. Today the stand-in's name is shown.

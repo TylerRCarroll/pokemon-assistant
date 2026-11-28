@@ -1,0 +1,3127 @@
+[
+ {
+  "id": "me06",
+  "name": "Delta Reign",
+  "series": "me",
+  "seriesName": "Mega Evolution",
+  "releaseDate": "2026-11-06",
+  "code": "DLR",
+  "total": 141,
+  "official": 103,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "30th",
+  "name": "30th Celebration",
+  "series": "me",
+  "seriesName": "Mega Evolution",
+  "releaseDate": "2026-09-16",
+  "code": "30C",
+  "total": 161,
+  "official": 128,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "30th-c",
+  "name": "30th Classic Collection",
+  "series": "me",
+  "seriesName": "Mega Evolution",
+  "releaseDate": "2026-09-16",
+  "code": "30C",
+  "total": 30,
+  "official": 30,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "me05",
+  "name": "Pitch Black",
+  "series": "me",
+  "seriesName": "Mega Evolution",
+  "releaseDate": "2026-07-17",
+  "code": "PBL",
+  "total": 120,
+  "official": 84,
+  "logo": "https://assets.tcgdex.net/en/me/me05/logo",
+  "symbol": "https://assets.tcgdex.net/univ/me/me05/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "me04",
+  "name": "Chaos Rising",
+  "series": "me",
+  "seriesName": "Mega Evolution",
+  "releaseDate": "2026-05-22",
+  "code": "CRI",
+  "total": 122,
+  "official": 86,
+  "logo": "https://assets.tcgdex.net/en/me/me04/logo",
+  "symbol": "https://assets.tcgdex.net/univ/me/me04/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "me03",
+  "name": "Perfect Order",
+  "series": "me",
+  "seriesName": "Mega Evolution",
+  "releaseDate": "2026-03-27",
+  "code": "POR",
+  "total": 124,
+  "official": 88,
+  "logo": "https://assets.tcgdex.net/en/me/me03/logo",
+  "symbol": "https://assets.tcgdex.net/univ/me/me03/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "me02.5",
+  "name": "Ascended Heroes",
+  "series": "me",
+  "seriesName": "Mega Evolution",
+  "releaseDate": "2026-01-30",
+  "code": "ASC",
+  "total": 295,
+  "official": 217,
+  "logo": "https://assets.tcgdex.net/en/me/me02.5/logo",
+  "symbol": "https://assets.tcgdex.net/univ/me/me02.5/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "me02",
+  "name": "Phantasmal Flames",
+  "series": "me",
+  "seriesName": "Mega Evolution",
+  "releaseDate": "2025-11-14",
+  "code": "PFL",
+  "total": 130,
+  "official": 94,
+  "logo": "https://assets.tcgdex.net/en/me/me02/logo",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "me01",
+  "name": "Mega Evolution",
+  "series": "me",
+  "seriesName": "Mega Evolution",
+  "releaseDate": "2025-09-26",
+  "code": "MEG",
+  "total": 188,
+  "official": 132,
+  "logo": "https://assets.tcgdex.net/en/me/me01/logo",
+  "symbol": "https://assets.tcgdex.net/univ/me/me01/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "mep",
+  "name": "MEP Black Star Promos",
+  "series": "me",
+  "seriesName": "Mega Evolution",
+  "releaseDate": "2025-09-26",
+  "code": "MEP",
+  "total": 112,
+  "official": 0,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "mee",
+  "name": "Mega Evolution Energy",
+  "series": "me",
+  "seriesName": "Mega Evolution",
+  "releaseDate": "2025-09-25",
+  "code": "MEE",
+  "total": 16,
+  "official": 16,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sv10.5b",
+  "name": "Black Bolt",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2025-07-17",
+  "code": "BLK",
+  "total": 172,
+  "official": 86,
+  "logo": "https://assets.tcgdex.net/en/sv/sv10.5b/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sv/sv10.5b/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sv10.5w",
+  "name": "White Flare",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2025-07-17",
+  "code": "WHT",
+  "total": 173,
+  "official": 86,
+  "logo": "https://assets.tcgdex.net/en/sv/sv10.5w/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sv/sv10.5w/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sv10",
+  "name": "Destined Rivals",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2025-05-30",
+  "code": "DRI",
+  "total": 244,
+  "official": 182,
+  "logo": "https://assets.tcgdex.net/en/sv/sv10/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sv/sv10/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sv09",
+  "name": "Journey Together",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2025-03-28",
+  "code": "JTG",
+  "total": 190,
+  "official": 159,
+  "logo": "https://assets.tcgdex.net/en/sv/sv09/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sv/sv09/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sv08.5",
+  "name": "Prismatic Evolutions",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2025-01-17",
+  "code": "PRE",
+  "total": 180,
+  "official": 131,
+  "logo": "https://assets.tcgdex.net/en/sv/sv08.5/logo",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "2024sv",
+  "name": "McDonald's Collection 2024",
+  "series": "mc",
+  "seriesName": "McDonald's Collection",
+  "releaseDate": "2024-12-04",
+  "code": "MCD24",
+  "total": 15,
+  "official": 15,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "sv08",
+  "name": "Surging Sparks",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2024-11-08",
+  "code": "SSP",
+  "total": 252,
+  "official": 191,
+  "logo": "https://assets.tcgdex.net/en/sv/sv08/logo",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sv07",
+  "name": "Stellar Crown",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2024-09-13",
+  "code": "SCR",
+  "total": 175,
+  "official": 142,
+  "logo": "https://assets.tcgdex.net/en/sv/sv07/logo",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sv06.5",
+  "name": "Shrouded Fable",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2024-08-02",
+  "code": "SFA",
+  "total": 99,
+  "official": 64,
+  "logo": "https://assets.tcgdex.net/en/sv/sv06.5/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sv/sv06.5/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sv06",
+  "name": "Twilight Masquerade",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2024-05-24",
+  "code": "TWM",
+  "total": 226,
+  "official": 167,
+  "logo": "https://assets.tcgdex.net/en/sv/sv06/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sv/sv06/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sv05",
+  "name": "Temporal Forces",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2024-03-22",
+  "code": "TEF",
+  "total": 218,
+  "official": 162,
+  "symbol": "https://assets.tcgdex.net/univ/sv/sv05/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sv04.5",
+  "name": "Paldean Fates",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2024-01-26",
+  "code": "PAF",
+  "total": 245,
+  "official": 91,
+  "logo": "https://assets.tcgdex.net/en/sv/sv04.5/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sv/sv04.5/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sv04",
+  "name": "Paradox Rift",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2023-11-03",
+  "code": "PAR",
+  "total": 266,
+  "official": 182,
+  "logo": "https://assets.tcgdex.net/en/sv/sv04/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sv/sv04/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "mfb",
+  "name": "My First Battle",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2023-09-29",
+  "code": "MFB",
+  "total": 48,
+  "official": 48,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sv03.5",
+  "name": "151",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2023-09-22",
+  "code": "MEW",
+  "total": 207,
+  "official": 165,
+  "logo": "https://assets.tcgdex.net/en/sv/sv03.5/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sv/sv03.5/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sv03",
+  "name": "Obsidian Flames",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2023-08-11",
+  "code": "OBF",
+  "total": 230,
+  "official": 197,
+  "logo": "https://assets.tcgdex.net/en/sv/sv03/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sv/sv03/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "2023sv",
+  "name": "McDonald's Collection 2023",
+  "series": "mc",
+  "seriesName": "McDonald's Collection",
+  "releaseDate": "2023-08-01",
+  "code": "MCD23",
+  "total": 15,
+  "official": 15,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "sv02",
+  "name": "Paldea Evolved",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2023-06-09",
+  "code": "PAL",
+  "total": 279,
+  "official": 193,
+  "logo": "https://assets.tcgdex.net/en/sv/sv02/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sv/sv02/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sv01",
+  "name": "Scarlet & Violet",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2023-03-31",
+  "code": "SVI",
+  "total": 258,
+  "official": 198,
+  "logo": "https://assets.tcgdex.net/en/sv/sv01/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sv/sv01/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sve",
+  "name": "Scarlet & Violet Energy",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2023-03-31",
+  "code": "SVE",
+  "total": 24,
+  "official": 24,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "svp",
+  "name": "SVP Black Star Promos",
+  "series": "sv",
+  "seriesName": "Scarlet & Violet",
+  "releaseDate": "2023-03-31",
+  "code": "SVP",
+  "total": 226,
+  "official": 225,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh12.5",
+  "name": "Crown Zenith",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2023-01-20",
+  "code": "CRZ",
+  "total": 160,
+  "official": 159,
+  "logo": "https://assets.tcgdex.net/en/swsh/swsh12.5/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swsh12.5/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh12.5gg",
+  "name": "Crown Zenith Galarian Gallery",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2023-01-20",
+  "code": "CRZ:GG",
+  "total": 70,
+  "official": 70,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh12",
+  "name": "Silver Tempest",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2022-11-11",
+  "code": "SIT",
+  "total": 215,
+  "official": 195,
+  "logo": "https://assets.tcgdex.net/en/swsh/swsh12/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swsh12/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh12tg",
+  "name": "Silver Tempest Trainer Gallery",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2022-11-11",
+  "code": "SIT:TG",
+  "total": 30,
+  "official": 30,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh11",
+  "name": "Lost Origin",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2022-09-09",
+  "code": "LOR",
+  "total": 217,
+  "official": 196,
+  "logo": "https://assets.tcgdex.net/en/swsh/swsh11/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swsh11/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh11tg",
+  "name": "Lost Origin Trainer Gallery",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2022-09-09",
+  "code": "LOR:TG",
+  "total": 30,
+  "official": 30,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "2022swsh",
+  "name": "McDonald's Collection 2022",
+  "series": "mc",
+  "seriesName": "McDonald's Collection",
+  "releaseDate": "2022-08-03",
+  "code": "MCD22",
+  "total": 15,
+  "official": 15,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "swsh10.5",
+  "name": "Pokémon GO",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2022-07-01",
+  "code": "PGO",
+  "total": 88,
+  "official": 78,
+  "logo": "https://assets.tcgdex.net/en/swsh/swsh10.5/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swsh10.5/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh10",
+  "name": "Astral Radiance",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2022-05-27",
+  "code": "ASR",
+  "total": 216,
+  "official": 189,
+  "logo": "https://assets.tcgdex.net/en/swsh/swsh10/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swsh10/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh10tg",
+  "name": "Astral Radiance Trainer Gallery",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2022-05-27",
+  "code": "ASR:TG",
+  "total": 30,
+  "official": 30,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh9",
+  "name": "Brilliant Stars",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2022-02-25",
+  "code": "BRS",
+  "total": 186,
+  "official": 172,
+  "logo": "https://assets.tcgdex.net/en/swsh/swsh9/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swsh9/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh9tg",
+  "name": "Brilliant Stars Trainer Gallery",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2022-02-25",
+  "code": "BRS:TG",
+  "total": 30,
+  "official": 30,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh8",
+  "name": "Fusion Strike",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2021-11-12",
+  "code": "FST",
+  "total": 284,
+  "official": 264,
+  "logo": "https://assets.tcgdex.net/en/swsh/swsh8/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swsh8/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "cel25",
+  "name": "Celebrations",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2021-10-08",
+  "code": "CEL",
+  "total": 25,
+  "official": 25,
+  "logo": "https://assets.tcgdex.net/en/swsh/cel25/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/cel25/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "cel25cc",
+  "name": "Celebrations Classic Collection",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2021-10-08",
+  "code": "CEL:CC",
+  "total": 25,
+  "official": 25,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh7",
+  "name": "Evolving Skies",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2021-08-27",
+  "code": "EVS",
+  "total": 237,
+  "official": 203,
+  "logo": "https://assets.tcgdex.net/en/swsh/swsh7/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swsh7/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh6",
+  "name": "Chilling Reign",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2021-06-18",
+  "code": "CRE",
+  "total": 233,
+  "official": 198,
+  "logo": "https://assets.tcgdex.net/en/swsh/swsh6/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swsh6/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh5",
+  "name": "Battle Styles",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2021-03-19",
+  "code": "BST",
+  "total": 183,
+  "official": 163,
+  "logo": "https://assets.tcgdex.net/en/swsh/swsh5/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swsh5/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh4.5",
+  "name": "Shining Fates",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2021-02-19",
+  "code": "SHF",
+  "total": 73,
+  "official": 72,
+  "logo": "https://assets.tcgdex.net/en/swsh/swsh4.5/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swsh4.5/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh4.5sv",
+  "name": "Shining Fates Shiny Vault",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2021-02-19",
+  "code": "SHF:SV",
+  "total": 122,
+  "official": 122,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "2021swsh",
+  "name": "McDonald's Collection 2021",
+  "series": "mc",
+  "seriesName": "McDonald's Collection",
+  "releaseDate": "2021-02-09",
+  "code": "MCD21",
+  "total": 25,
+  "official": 25,
+  "symbol": "https://assets.tcgdex.net/univ/mc/2021swsh/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "swsh4",
+  "name": "Vivid Voltage",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2020-11-13",
+  "code": "VIV",
+  "total": 203,
+  "official": 185,
+  "logo": "https://assets.tcgdex.net/en/swsh/swsh4/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swsh4/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh3.5",
+  "name": "Champion's Path",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2020-09-25",
+  "code": "CPA",
+  "total": 80,
+  "official": 73,
+  "logo": "https://assets.tcgdex.net/en/swsh/swsh3.5/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swsh3.5/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "fut2020",
+  "name": "Pokémon Futsal 2020",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2020-09-11",
+  "code": "FUT20",
+  "total": 5,
+  "official": 5,
+  "logo": "https://assets.tcgdex.net/en/swsh/fut2020/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/fut2020/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh3",
+  "name": "Darkness Ablaze",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2020-08-14",
+  "code": "DAA",
+  "total": 201,
+  "official": 189,
+  "logo": "https://assets.tcgdex.net/en/swsh/swsh3/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swsh3/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh2",
+  "name": "Rebel Clash",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2020-05-01",
+  "code": "RCL",
+  "total": 209,
+  "official": 192,
+  "logo": "https://assets.tcgdex.net/en/swsh/swsh2/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swsh2/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swsh1",
+  "name": "Sword & Shield",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2020-02-07",
+  "code": "SSH",
+  "total": 216,
+  "official": 202,
+  "logo": "https://assets.tcgdex.net/en/swsh/swsh1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swsh1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "swshp",
+  "name": "SWSH Black Star Promos",
+  "series": "swsh",
+  "seriesName": "Sword & Shield",
+  "releaseDate": "2019-11-15",
+  "total": 307,
+  "official": 307,
+  "logo": "https://assets.tcgdex.net/en/swsh/swshp/logo",
+  "symbol": "https://assets.tcgdex.net/univ/swsh/swshp/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sm12",
+  "name": "Cosmic Eclipse",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2019-11-01",
+  "code": "CEC",
+  "total": 271,
+  "official": 236,
+  "logo": "https://assets.tcgdex.net/en/sm/sm12/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sm/sm12/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "2019sm",
+  "name": "McDonald's Collection 2019",
+  "series": "mc",
+  "seriesName": "McDonald's Collection",
+  "releaseDate": "2019-10-15",
+  "code": "MCD19",
+  "total": 12,
+  "official": 12,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "sm115",
+  "name": "Hidden Fates",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2019-08-23",
+  "code": "HIF",
+  "total": 69,
+  "official": 68,
+  "logo": "https://assets.tcgdex.net/en/sm/sm115/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sm/sm115/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sma",
+  "name": "Hidden Fates Shiny Vault",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2019-08-23",
+  "total": 94,
+  "official": 94,
+  "symbol": "https://assets.tcgdex.net/univ/sm/sma/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sm11",
+  "name": "Unified Minds",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2019-08-02",
+  "code": "UNM",
+  "total": 258,
+  "official": 236,
+  "logo": "https://assets.tcgdex.net/en/sm/sm11/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sm/sm11/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sm10",
+  "name": "Unbroken Bonds",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2019-05-03",
+  "code": "UNB",
+  "total": 234,
+  "official": 214,
+  "logo": "https://assets.tcgdex.net/en/sm/sm10/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sm/sm10/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "det1",
+  "name": "Detective Pikachu",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2019-03-29",
+  "code": "DET",
+  "total": 19,
+  "official": 18,
+  "logo": "https://assets.tcgdex.net/en/sm/det1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sm/det1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sm9",
+  "name": "Team Up",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2019-01-31",
+  "code": "TEU",
+  "total": 196,
+  "official": 181,
+  "logo": "https://assets.tcgdex.net/en/sm/sm9/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sm/sm9/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sm8",
+  "name": "Lost Thunder",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2018-11-02",
+  "code": "LOT",
+  "total": 236,
+  "official": 214,
+  "logo": "https://assets.tcgdex.net/en/sm/sm8/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sm/sm8/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "2018sm",
+  "name": "McDonald's Collection 2018",
+  "series": "mc",
+  "seriesName": "McDonald's Collection",
+  "releaseDate": "2018-10-19",
+  "code": "MCD18",
+  "total": 12,
+  "official": 12,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "sm7.5",
+  "name": "Dragon Majesty",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2018-09-07",
+  "code": "DRM",
+  "total": 78,
+  "official": 70,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sm7",
+  "name": "Celestial Storm",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2018-08-03",
+  "code": "CES",
+  "total": 183,
+  "official": 168,
+  "logo": "https://assets.tcgdex.net/en/sm/sm7/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sm/sm7/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sm6",
+  "name": "Forbidden Light",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2018-05-04",
+  "code": "FLI",
+  "total": 146,
+  "official": 131,
+  "logo": "https://assets.tcgdex.net/en/sm/sm6/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sm/sm6/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sm5",
+  "name": "Ultra Prism",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2018-02-02",
+  "code": "UPR",
+  "total": 173,
+  "official": 156,
+  "logo": "https://assets.tcgdex.net/en/sm/sm5/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sm/sm5/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sm4",
+  "name": "Crimson Invasion",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2017-11-03",
+  "code": "CIN",
+  "total": 125,
+  "official": 111,
+  "logo": "https://assets.tcgdex.net/en/sm/sm4/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sm/sm4/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sm3.5",
+  "name": "Shining Legends",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2017-10-06",
+  "code": "SLG",
+  "total": 78,
+  "official": 73,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "sm3",
+  "name": "Burning Shadows",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2017-08-04",
+  "code": "BUS",
+  "total": 169,
+  "official": 147,
+  "logo": "https://assets.tcgdex.net/en/sm/sm3/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sm/sm3/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "2017sm",
+  "name": "McDonald's Collection 2017",
+  "series": "mc",
+  "seriesName": "McDonald's Collection",
+  "releaseDate": "2017-08-03",
+  "code": "MCD17",
+  "total": 12,
+  "official": 12,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "sm2",
+  "name": "Guardians Rising",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2017-05-05",
+  "code": "GRI",
+  "total": 169,
+  "official": 145,
+  "logo": "https://assets.tcgdex.net/en/sm/sm2/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sm/sm2/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "tk-sm-l",
+  "name": "SM trainer Kit (Lycanroc)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2017-04-21",
+  "code": "TK10L",
+  "total": 30,
+  "official": 30,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-sm-l/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "tk-sm-r",
+  "name": "SM trainer Kit (Alolan Raichu)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2017-04-21",
+  "code": "TK10A",
+  "total": 30,
+  "official": 30,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-sm-r/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "sm1",
+  "name": "Sun & Moon",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2017-02-03",
+  "code": "SUM",
+  "total": 172,
+  "official": 149,
+  "logo": "https://assets.tcgdex.net/en/sm/sm1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sm/sm1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "smp",
+  "name": "SM Black Star Promos",
+  "series": "sm",
+  "seriesName": "Sun & Moon",
+  "releaseDate": "2017-02-03",
+  "code": "SMP",
+  "total": 248,
+  "official": 248,
+  "logo": "https://assets.tcgdex.net/en/sm/smp/logo",
+  "symbol": "https://assets.tcgdex.net/univ/sm/smp/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "xy12",
+  "name": "Evolutions",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2016-11-02",
+  "code": "EVO",
+  "total": 113,
+  "official": 108,
+  "logo": "https://assets.tcgdex.net/en/xy/xy12/logo",
+  "symbol": "https://assets.tcgdex.net/univ/xy/xy12/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "2016xy",
+  "name": "McDonald's Collection 2016",
+  "series": "mc",
+  "seriesName": "McDonald's Collection",
+  "releaseDate": "2016-08-20",
+  "code": "MCD16",
+  "total": 12,
+  "official": 12,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "xy11",
+  "name": "Steam Siege",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2016-08-03",
+  "code": "STS",
+  "total": 116,
+  "official": 114,
+  "logo": "https://assets.tcgdex.net/en/xy/xy11/logo",
+  "symbol": "https://assets.tcgdex.net/univ/xy/xy11/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "xy10",
+  "name": "Fates Collide",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2016-05-02",
+  "code": "FCO",
+  "total": 129,
+  "official": 124,
+  "logo": "https://assets.tcgdex.net/en/xy/xy10/logo",
+  "symbol": "https://assets.tcgdex.net/univ/xy/xy10/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "tk-xy-p",
+  "name": "XY trainer Kit (Pikachu Libre)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2016-04-27",
+  "code": "TK9P",
+  "total": 30,
+  "official": 30,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-p/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "tk-xy-su",
+  "name": "XY trainer Kit (Suicune)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2016-04-27",
+  "code": "TK9S",
+  "total": 30,
+  "official": 30,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-su/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "g1",
+  "name": "Generations",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2016-02-22",
+  "code": "GEN",
+  "total": 117,
+  "official": 83,
+  "logo": "https://assets.tcgdex.net/en/xy/g1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/xy/g1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "xy9",
+  "name": "BREAKpoint",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2016-02-03",
+  "code": "BKP",
+  "total": 126,
+  "official": 122,
+  "logo": "https://assets.tcgdex.net/en/xy/xy9/logo",
+  "symbol": "https://assets.tcgdex.net/univ/xy/xy9/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "2015xy",
+  "name": "McDonald's Collection 2015",
+  "series": "mc",
+  "seriesName": "McDonald's Collection",
+  "releaseDate": "2015-11-27",
+  "code": "MCD15",
+  "total": 12,
+  "official": 12,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "xy8",
+  "name": "BREAKthrough",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2015-11-04",
+  "code": "BKT",
+  "total": 165,
+  "official": 162,
+  "logo": "https://assets.tcgdex.net/en/xy/xy8/logo",
+  "symbol": "https://assets.tcgdex.net/univ/xy/xy8/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "xy7",
+  "name": "Ancient Origins",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2015-08-12",
+  "code": "AOR",
+  "total": 101,
+  "official": 98,
+  "logo": "https://assets.tcgdex.net/en/xy/xy7/logo",
+  "symbol": "https://assets.tcgdex.net/univ/xy/xy7/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "xy6",
+  "name": "Roaring Skies",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2015-05-06",
+  "code": "ROS",
+  "total": 112,
+  "official": 108,
+  "logo": "https://assets.tcgdex.net/en/xy/xy6/logo",
+  "symbol": "https://assets.tcgdex.net/univ/xy/xy6/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "tk-xy-latia",
+  "name": "XY trainer Kit (Latias)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2015-04-29",
+  "code": "TK8A",
+  "total": 30,
+  "official": 30,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-latia/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "tk-xy-latio",
+  "name": "XY trainer Kit (Latios)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2015-04-29",
+  "code": "TK8O",
+  "total": 30,
+  "official": 30,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-latio/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "dc1",
+  "name": "Double Crisis",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2015-03-25",
+  "code": "DCR",
+  "total": 34,
+  "official": 34,
+  "logo": "https://assets.tcgdex.net/en/xy/dc1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/xy/dc1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "xy5",
+  "name": "Primal Clash",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2015-02-04",
+  "code": "PRC",
+  "total": 164,
+  "official": 160,
+  "logo": "https://assets.tcgdex.net/en/xy/xy5/logo",
+  "symbol": "https://assets.tcgdex.net/univ/xy/xy5/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "xy4",
+  "name": "Phantom Forces",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2014-11-05",
+  "code": "PHF",
+  "total": 124,
+  "official": 119,
+  "logo": "https://assets.tcgdex.net/en/xy/xy4/logo",
+  "symbol": "https://assets.tcgdex.net/univ/xy/xy4/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "tk-xy-b",
+  "name": "XY trainer Kit (Bisharp)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2014-11-01",
+  "code": "TK7A",
+  "total": 30,
+  "official": 30,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-b/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "tk-xy-w",
+  "name": "XY trainer Kit (Wigglytuff)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2014-11-01",
+  "code": "TK7B",
+  "total": 30,
+  "official": 30,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-w/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "xy3",
+  "name": "Furious Fists",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2014-08-13",
+  "code": "FFI",
+  "total": 114,
+  "official": 111,
+  "logo": "https://assets.tcgdex.net/en/xy/xy3/logo",
+  "symbol": "https://assets.tcgdex.net/univ/xy/xy3/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "2014xy",
+  "name": "McDonald's Collection 2014",
+  "series": "mc",
+  "seriesName": "McDonald's Collection",
+  "releaseDate": "2014-05-23",
+  "code": "MCD14",
+  "total": 12,
+  "official": 12,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "xy2",
+  "name": "Flashfire",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2014-05-07",
+  "code": "FLF",
+  "total": 110,
+  "official": 106,
+  "logo": "https://assets.tcgdex.net/en/xy/xy2/logo",
+  "symbol": "https://assets.tcgdex.net/univ/xy/xy2/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "tk-xy-n",
+  "name": "XY trainer Kit (Noivern)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2014-03-12",
+  "code": "TK6N",
+  "total": 30,
+  "official": 30,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-n/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "tk-xy-sy",
+  "name": "XY trainer Kit (Sylveon)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2014-03-12",
+  "code": "TK6S",
+  "total": 30,
+  "official": 30,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-sy/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "xy1",
+  "name": "XY",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2014-02-05",
+  "code": "XY",
+  "total": 146,
+  "official": 146,
+  "logo": "https://assets.tcgdex.net/en/xy/xy1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/xy/xy1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "xya",
+  "name": "Yellow A Alternate",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2014-02-05",
+  "total": 6,
+  "official": 6,
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "xy0",
+  "name": "Kalos Starter Set",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2013-11-08",
+  "code": "KSS",
+  "total": 39,
+  "official": 39,
+  "logo": "https://assets.tcgdex.net/en/xy/xy0/logo",
+  "symbol": "https://assets.tcgdex.net/univ/xy/xy0/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "bw11",
+  "name": "Legendary Treasures",
+  "series": "bw",
+  "seriesName": "Black & White",
+  "releaseDate": "2013-11-06",
+  "code": "LTR",
+  "total": 140,
+  "official": 113,
+  "logo": "https://assets.tcgdex.net/en/bw/bw11/logo",
+  "symbol": "https://assets.tcgdex.net/univ/bw/bw11/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "xyp",
+  "name": "XY Black Star Promos",
+  "series": "xy",
+  "seriesName": "XY",
+  "releaseDate": "2013-10-12",
+  "code": "XYP",
+  "total": 216,
+  "official": 211,
+  "logo": "https://assets.tcgdex.net/en/xy/xyp/logo",
+  "symbol": "https://assets.tcgdex.net/univ/xy/xyp/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "bw10",
+  "name": "Plasma Blast",
+  "series": "bw",
+  "seriesName": "Black & White",
+  "releaseDate": "2013-08-14",
+  "code": "PLB",
+  "total": 105,
+  "official": 101,
+  "logo": "https://assets.tcgdex.net/en/bw/bw10/logo",
+  "symbol": "https://assets.tcgdex.net/univ/bw/bw10/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "bw9",
+  "name": "Plasma Freeze",
+  "series": "bw",
+  "seriesName": "Black & White",
+  "releaseDate": "2013-05-08",
+  "code": "PLF",
+  "total": 122,
+  "official": 116,
+  "logo": "https://assets.tcgdex.net/en/bw/bw9/logo",
+  "symbol": "https://assets.tcgdex.net/univ/bw/bw9/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "bw8",
+  "name": "Plasma Storm",
+  "series": "bw",
+  "seriesName": "Black & White",
+  "releaseDate": "2013-02-06",
+  "code": "PLS",
+  "total": 138,
+  "official": 135,
+  "logo": "https://assets.tcgdex.net/en/bw/bw8/logo",
+  "symbol": "https://assets.tcgdex.net/univ/bw/bw8/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "bw7",
+  "name": "Boundaries Crossed",
+  "series": "bw",
+  "seriesName": "Black & White",
+  "releaseDate": "2012-11-07",
+  "code": "BCR",
+  "total": 153,
+  "official": 149,
+  "logo": "https://assets.tcgdex.net/en/bw/bw7/logo",
+  "symbol": "https://assets.tcgdex.net/univ/bw/bw7/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "dv1",
+  "name": "Dragon Vault",
+  "series": "bw",
+  "seriesName": "Black & White",
+  "releaseDate": "2012-10-05",
+  "code": "DRV",
+  "total": 21,
+  "official": 20,
+  "logo": "https://assets.tcgdex.net/en/bw/dv1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/bw/dv1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "bw6",
+  "name": "Dragons Exalted",
+  "series": "bw",
+  "seriesName": "Black & White",
+  "releaseDate": "2012-08-15",
+  "code": "DRX",
+  "total": 128,
+  "official": 124,
+  "logo": "https://assets.tcgdex.net/en/bw/bw6/logo",
+  "symbol": "https://assets.tcgdex.net/univ/bw/bw6/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "2012bw",
+  "name": "McDonald's Collection 2012",
+  "series": "mc",
+  "seriesName": "McDonald's Collection",
+  "releaseDate": "2012-06-15",
+  "code": "MCD12",
+  "total": 12,
+  "official": 12,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "bw5",
+  "name": "Dark Explorers",
+  "series": "bw",
+  "seriesName": "Black & White",
+  "releaseDate": "2012-05-09",
+  "code": "DEX",
+  "total": 111,
+  "official": 108,
+  "logo": "https://assets.tcgdex.net/en/bw/bw5/logo",
+  "symbol": "https://assets.tcgdex.net/univ/bw/bw5/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "bw4",
+  "name": "Next Destinies",
+  "series": "bw",
+  "seriesName": "Black & White",
+  "releaseDate": "2012-02-08",
+  "code": "NXD",
+  "total": 103,
+  "official": 99,
+  "logo": "https://assets.tcgdex.net/en/bw/bw4/logo",
+  "symbol": "https://assets.tcgdex.net/univ/bw/bw4/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "bw3",
+  "name": "Noble Victories",
+  "series": "bw",
+  "seriesName": "Black & White",
+  "releaseDate": "2011-11-16",
+  "code": "NVI",
+  "total": 102,
+  "official": 101,
+  "logo": "https://assets.tcgdex.net/en/bw/bw3/logo",
+  "symbol": "https://assets.tcgdex.net/univ/bw/bw3/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "tk-bw-e",
+  "name": "BW trainer Kit (Excadrill)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2011-09-01",
+  "code": "TK5E",
+  "total": 30,
+  "official": 30,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "tk-bw-z",
+  "name": "BW trainer Kit (Zoroark)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2011-09-01",
+  "code": "TK5Z",
+  "total": 30,
+  "official": 30,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "bw2",
+  "name": "Emerging Powers",
+  "series": "bw",
+  "seriesName": "Black & White",
+  "releaseDate": "2011-08-31",
+  "code": "EP",
+  "total": 98,
+  "official": 98,
+  "logo": "https://assets.tcgdex.net/en/bw/bw2/logo",
+  "symbol": "https://assets.tcgdex.net/univ/bw/bw2/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "2011bw",
+  "name": "McDonald's Collection 2011",
+  "series": "mc",
+  "seriesName": "McDonald's Collection",
+  "releaseDate": "2011-06-17",
+  "code": "MCD11",
+  "total": 12,
+  "official": 12,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "bwp",
+  "name": "BW Black Star Promos",
+  "series": "bw",
+  "seriesName": "Black & White",
+  "releaseDate": "2011-04-26",
+  "code": "BWP",
+  "total": 101,
+  "official": 101,
+  "logo": "https://assets.tcgdex.net/en/bw/bwp/logo",
+  "symbol": "https://assets.tcgdex.net/univ/bw/bwp/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "bw1",
+  "name": "Black & White",
+  "series": "bw",
+  "seriesName": "Black & White",
+  "releaseDate": "2011-04-25",
+  "code": "BLW",
+  "total": 115,
+  "official": 114,
+  "logo": "https://assets.tcgdex.net/en/bw/bw1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/bw/bw1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": true
+  }
+ },
+ {
+  "id": "col1",
+  "name": "Call of Legends",
+  "series": "col",
+  "seriesName": "Call of Legends",
+  "releaseDate": "2011-02-09",
+  "code": "COL",
+  "total": 106,
+  "official": 95,
+  "logo": "https://assets.tcgdex.net/en/col/col1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/col/col1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "hgss4",
+  "name": "Triumphant",
+  "series": "hgss",
+  "seriesName": "HeartGold & SoulSilver",
+  "releaseDate": "2010-11-03",
+  "code": "TRI",
+  "total": 103,
+  "official": 102,
+  "logo": "https://assets.tcgdex.net/en/hgss/hgss4/logo",
+  "symbol": "https://assets.tcgdex.net/univ/hgss/hgss4/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "hgss3",
+  "name": "Undaunted",
+  "series": "hgss",
+  "seriesName": "HeartGold & SoulSilver",
+  "releaseDate": "2010-08-18",
+  "code": "UND",
+  "total": 91,
+  "official": 90,
+  "logo": "https://assets.tcgdex.net/en/hgss/hgss3/logo",
+  "symbol": "https://assets.tcgdex.net/univ/hgss/hgss3/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "hgss2",
+  "name": "Unleashed",
+  "series": "hgss",
+  "seriesName": "HeartGold & SoulSilver",
+  "releaseDate": "2010-05-12",
+  "code": "UL",
+  "total": 96,
+  "official": 95,
+  "logo": "https://assets.tcgdex.net/en/hgss/hgss2/logo",
+  "symbol": "https://assets.tcgdex.net/univ/hgss/hgss2/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "tk-hs-g",
+  "name": "HS trainer Kit (Gyarados)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2010-05-01",
+  "code": "TK4G",
+  "total": 30,
+  "official": 30,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-hs-g/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "tk-hs-r",
+  "name": "HS trainer Kit (Raichu)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2010-05-01",
+  "code": "TK4R",
+  "total": 30,
+  "official": 30,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-hs-r/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "hgssp",
+  "name": "HGSS Black Star Promos",
+  "series": "hgss",
+  "seriesName": "HeartGold & SoulSilver",
+  "releaseDate": "2010-02-11",
+  "total": 25,
+  "official": 25,
+  "logo": "https://assets.tcgdex.net/en/hgss/hgssp/logo",
+  "symbol": "https://assets.tcgdex.net/univ/hgss/hgssp/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "hgss1",
+  "name": "HeartGold SoulSilver",
+  "series": "hgss",
+  "seriesName": "HeartGold & SoulSilver",
+  "releaseDate": "2010-02-10",
+  "code": "HS",
+  "total": 124,
+  "official": 123,
+  "logo": "https://assets.tcgdex.net/en/hgss/hgss1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/hgss/hgss1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ru1",
+  "name": "Pokémon Rumble",
+  "series": "pl",
+  "seriesName": "Platinum",
+  "releaseDate": "2009-12-02",
+  "code": "RM",
+  "total": 16,
+  "official": 16,
+  "logo": "https://assets.tcgdex.net/en/pl/ru1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/pl/ru1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "pl4",
+  "name": "Arceus",
+  "series": "pl",
+  "seriesName": "Platinum",
+  "releaseDate": "2009-11-04",
+  "code": "AR",
+  "total": 111,
+  "official": 99,
+  "logo": "https://assets.tcgdex.net/en/pl/pl4/logo",
+  "symbol": "https://assets.tcgdex.net/univ/pl/pl4/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "pl3",
+  "name": "Supreme Victors",
+  "series": "pl",
+  "seriesName": "Platinum",
+  "releaseDate": "2009-08-19",
+  "code": "SV",
+  "total": 153,
+  "official": 147,
+  "logo": "https://assets.tcgdex.net/en/pl/pl3/logo",
+  "symbol": "https://assets.tcgdex.net/univ/pl/pl3/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "pl2",
+  "name": "Rising Rivals",
+  "series": "pl",
+  "seriesName": "Platinum",
+  "releaseDate": "2009-05-16",
+  "code": "RR",
+  "total": 120,
+  "official": 111,
+  "logo": "https://assets.tcgdex.net/en/pl/pl2/logo",
+  "symbol": "https://assets.tcgdex.net/univ/pl/pl2/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "pop9",
+  "name": "POP Series 9",
+  "series": "pop",
+  "seriesName": "POP",
+  "releaseDate": "2009-03-01",
+  "code": "P9",
+  "total": 17,
+  "official": 17,
+  "logo": "https://assets.tcgdex.net/en/pop/pop9/logo",
+  "symbol": "https://assets.tcgdex.net/univ/pop/pop9/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "pl1",
+  "name": "Platinum",
+  "series": "pl",
+  "seriesName": "Platinum",
+  "releaseDate": "2009-02-11",
+  "code": "PL",
+  "total": 133,
+  "official": 127,
+  "logo": "https://assets.tcgdex.net/en/pl/pl1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/pl/pl1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "dp7",
+  "name": "Stormfront",
+  "series": "dp",
+  "seriesName": "Diamond & Pearl",
+  "releaseDate": "2008-11-01",
+  "code": "SF",
+  "total": 106,
+  "official": 100,
+  "logo": "https://assets.tcgdex.net/en/dp/dp7/logo",
+  "symbol": "https://assets.tcgdex.net/univ/dp/dp7/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "pop8",
+  "name": "POP Series 8",
+  "series": "pop",
+  "seriesName": "POP",
+  "releaseDate": "2008-09-01",
+  "code": "P8",
+  "total": 17,
+  "official": 17,
+  "logo": "https://assets.tcgdex.net/en/pop/pop8/logo",
+  "symbol": "https://assets.tcgdex.net/univ/pop/pop8/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "dp6",
+  "name": "Legends Awakened",
+  "series": "dp",
+  "seriesName": "Diamond & Pearl",
+  "releaseDate": "2008-08-01",
+  "code": "LA",
+  "total": 146,
+  "official": 146,
+  "logo": "https://assets.tcgdex.net/en/dp/dp6/logo",
+  "symbol": "https://assets.tcgdex.net/univ/dp/dp6/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "dp5",
+  "name": "Majestic Dawn",
+  "series": "dp",
+  "seriesName": "Diamond & Pearl",
+  "releaseDate": "2008-05-01",
+  "code": "MD",
+  "total": 100,
+  "official": 100,
+  "logo": "https://assets.tcgdex.net/en/dp/dp5/logo",
+  "symbol": "https://assets.tcgdex.net/univ/dp/dp5/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "pop7",
+  "name": "POP Series 7",
+  "series": "pop",
+  "seriesName": "POP",
+  "releaseDate": "2008-03-01",
+  "code": "P7",
+  "total": 17,
+  "official": 17,
+  "logo": "https://assets.tcgdex.net/en/pop/pop7/logo",
+  "symbol": "https://assets.tcgdex.net/univ/pop/pop7/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "dp4",
+  "name": "Great Encounters",
+  "series": "dp",
+  "seriesName": "Diamond & Pearl",
+  "releaseDate": "2008-02-01",
+  "code": "GE",
+  "total": 106,
+  "official": 106,
+  "logo": "https://assets.tcgdex.net/en/dp/dp4/logo",
+  "symbol": "https://assets.tcgdex.net/univ/dp/dp4/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "dp3",
+  "name": "Secret Wonders",
+  "series": "dp",
+  "seriesName": "Diamond & Pearl",
+  "releaseDate": "2007-11-01",
+  "code": "SW",
+  "total": 132,
+  "official": 132,
+  "logo": "https://assets.tcgdex.net/en/dp/dp3/logo",
+  "symbol": "https://assets.tcgdex.net/univ/dp/dp3/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "pop6",
+  "name": "POP Series 6",
+  "series": "pop",
+  "seriesName": "POP",
+  "releaseDate": "2007-09-01",
+  "code": "P6",
+  "total": 17,
+  "official": 17,
+  "logo": "https://assets.tcgdex.net/en/pop/pop6/logo",
+  "symbol": "https://assets.tcgdex.net/univ/pop/pop6/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "tk-dp-l",
+  "name": "DP trainer Kit (Lucario)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2007-09-01",
+  "code": "TK3L",
+  "total": 11,
+  "official": 11,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-dp-l/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "tk-dp-m",
+  "name": "DP trainer Kit (Manaphy)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2007-09-01",
+  "code": "TK3M",
+  "total": 12,
+  "official": 12,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-dp-m/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "dp2",
+  "name": "Mysterious Treasures",
+  "series": "dp",
+  "seriesName": "Diamond & Pearl",
+  "releaseDate": "2007-08-01",
+  "code": "MT",
+  "total": 124,
+  "official": 123,
+  "logo": "https://assets.tcgdex.net/en/dp/dp2/logo",
+  "symbol": "https://assets.tcgdex.net/univ/dp/dp2/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "dp1",
+  "name": "Diamond & Pearl",
+  "series": "dp",
+  "seriesName": "Diamond & Pearl",
+  "releaseDate": "2007-05-01",
+  "code": "DP",
+  "total": 130,
+  "official": 130,
+  "logo": "https://assets.tcgdex.net/en/dp/dp1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/dp/dp1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "dpp",
+  "name": "DP Black Star Promos",
+  "series": "dp",
+  "seriesName": "Diamond & Pearl",
+  "releaseDate": "2007-05-01",
+  "total": 56,
+  "official": 56,
+  "logo": "https://assets.tcgdex.net/en/dp/dpp/logo",
+  "symbol": "https://assets.tcgdex.net/univ/dp/dpp/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "pop5",
+  "name": "POP Series 5",
+  "series": "pop",
+  "seriesName": "POP",
+  "releaseDate": "2007-03-01",
+  "code": "P5",
+  "total": 17,
+  "official": 17,
+  "logo": "https://assets.tcgdex.net/en/pop/pop5/logo",
+  "symbol": "https://assets.tcgdex.net/univ/pop/pop5/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex16",
+  "name": "Power Keepers",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2007-02-17",
+  "code": "PK",
+  "total": 108,
+  "official": 108,
+  "logo": "https://assets.tcgdex.net/en/ex/ex16/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ex/ex16/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex15",
+  "name": "Dragon Frontiers",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2006-11-08",
+  "code": "DF",
+  "total": 101,
+  "official": 101,
+  "logo": "https://assets.tcgdex.net/en/ex/ex15/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ex/ex15/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex14",
+  "name": "Crystal Guardians",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2006-08-30",
+  "code": "CG",
+  "total": 100,
+  "official": 100,
+  "logo": "https://assets.tcgdex.net/en/ex/ex14/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ex/ex14/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "pop4",
+  "name": "POP Series 4",
+  "series": "pop",
+  "seriesName": "POP",
+  "releaseDate": "2006-08-01",
+  "code": "P4",
+  "total": 17,
+  "official": 17,
+  "logo": "https://assets.tcgdex.net/en/pop/pop4/logo",
+  "symbol": "https://assets.tcgdex.net/univ/pop/pop4/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex13",
+  "name": "Holon Phantoms",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2006-05-03",
+  "code": "HP",
+  "total": 111,
+  "official": 110,
+  "logo": "https://assets.tcgdex.net/en/ex/ex13/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ex/ex13/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "pop3",
+  "name": "POP Series 3",
+  "series": "pop",
+  "seriesName": "POP",
+  "releaseDate": "2006-04-01",
+  "code": "P3",
+  "total": 17,
+  "official": 17,
+  "logo": "https://assets.tcgdex.net/en/pop/pop3/logo",
+  "symbol": "https://assets.tcgdex.net/univ/pop/pop3/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "tk-ex-m",
+  "name": "EX trainer Kit 2 (Minun)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2006-03-01",
+  "code": "TK2M",
+  "total": 12,
+  "official": 12,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "tk-ex-p",
+  "name": "EX trainer Kit 2 (Plusle)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2006-03-01",
+  "code": "TK2P",
+  "total": 12,
+  "official": 12,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-ex-p/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex12",
+  "name": "Legend Maker",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2006-02-13",
+  "code": "LM",
+  "total": 93,
+  "official": 92,
+  "logo": "https://assets.tcgdex.net/en/ex/ex12/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ex/ex12/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex11",
+  "name": "Delta Species",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2005-10-31",
+  "code": "DS",
+  "total": 114,
+  "official": 113,
+  "logo": "https://assets.tcgdex.net/en/ex/ex11/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ex/ex11/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex10",
+  "name": "Unseen Forces",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2005-08-22",
+  "code": "UF",
+  "total": 117,
+  "official": 115,
+  "logo": "https://assets.tcgdex.net/en/ex/ex10/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ex/ex10/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "exu",
+  "name": "Unseen Forces Unown Collection",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2005-08-22",
+  "total": 28,
+  "official": 28,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "pop2",
+  "name": "POP Series 2",
+  "series": "pop",
+  "seriesName": "POP",
+  "releaseDate": "2005-08-01",
+  "code": "P2",
+  "total": 17,
+  "official": 17,
+  "logo": "https://assets.tcgdex.net/en/pop/pop2/logo",
+  "symbol": "https://assets.tcgdex.net/univ/pop/pop2/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex9",
+  "name": "Emerald",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2005-05-09",
+  "code": "EM",
+  "total": 107,
+  "official": 106,
+  "logo": "https://assets.tcgdex.net/en/ex/ex9/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ex/ex9/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex8",
+  "name": "Deoxys",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2005-02-01",
+  "code": "DX",
+  "total": 108,
+  "official": 107,
+  "logo": "https://assets.tcgdex.net/en/ex/ex8/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ex/ex8/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex7",
+  "name": "Team Rocket Returns",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2004-11-01",
+  "code": "TR",
+  "total": 111,
+  "official": 109,
+  "logo": "https://assets.tcgdex.net/en/ex/ex7/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ex/ex7/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex6",
+  "name": "FireRed & LeafGreen",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2004-09-01",
+  "code": "RG",
+  "total": 116,
+  "official": 112,
+  "logo": "https://assets.tcgdex.net/en/ex/ex6/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ex/ex6/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "pop1",
+  "name": "POP Series 1",
+  "series": "pop",
+  "seriesName": "POP",
+  "releaseDate": "2004-09-01",
+  "code": "P1",
+  "total": 17,
+  "official": 17,
+  "logo": "https://assets.tcgdex.net/en/pop/pop1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/pop/pop1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex5.5",
+  "name": "Poké Card Creator Pack",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2004-07-01",
+  "total": 5,
+  "official": 5,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "tk-ex-latia",
+  "name": "EX trainer Kit (Latias)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2004-07-01",
+  "code": "TK1A",
+  "total": 10,
+  "official": 10,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-ex-latia/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "tk-ex-latio",
+  "name": "EX trainer Kit (Latios)",
+  "series": "tk",
+  "seriesName": "Trainer kits",
+  "releaseDate": "2004-07-01",
+  "code": "TK1O",
+  "total": 10,
+  "official": 10,
+  "symbol": "https://assets.tcgdex.net/univ/tk/tk-ex-latio/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex5",
+  "name": "Hidden Legends",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2004-06-01",
+  "code": "HL",
+  "total": 102,
+  "official": 101,
+  "logo": "https://assets.tcgdex.net/en/ex/ex5/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ex/ex5/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex4",
+  "name": "Team Magma vs Team Aqua",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2004-03-01",
+  "code": "MA",
+  "total": 97,
+  "official": 95,
+  "logo": "https://assets.tcgdex.net/en/ex/ex4/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ex/ex4/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex3",
+  "name": "Dragon",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2003-11-24",
+  "code": "DR",
+  "total": 100,
+  "official": 97,
+  "logo": "https://assets.tcgdex.net/en/ex/ex3/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ex/ex3/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "np",
+  "name": "Nintendo Black Star Promos",
+  "series": "pop",
+  "seriesName": "POP",
+  "releaseDate": "2003-10-01",
+  "total": 40,
+  "official": 40,
+  "logo": "https://assets.tcgdex.net/en/pop/np/logo",
+  "symbol": "https://assets.tcgdex.net/univ/pop/np/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex2",
+  "name": "Sandstorm",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2003-09-18",
+  "code": "SS",
+  "total": 100,
+  "official": 100,
+  "logo": "https://assets.tcgdex.net/en/ex/ex2/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ex/ex2/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ex1",
+  "name": "Ruby & Sapphire",
+  "series": "ex",
+  "seriesName": "EX",
+  "releaseDate": "2003-07-01",
+  "code": "RS",
+  "total": 109,
+  "official": 109,
+  "logo": "https://assets.tcgdex.net/en/ex/ex1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ex/ex1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ecard3",
+  "name": "Skyridge",
+  "series": "ecard",
+  "seriesName": "E-Card",
+  "releaseDate": "2003-05-12",
+  "code": "SK",
+  "total": 182,
+  "official": 144,
+  "logo": "https://assets.tcgdex.net/en/ecard/ecard3/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ecard/ecard3/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ecard2",
+  "name": "Aquapolis",
+  "series": "ecard",
+  "seriesName": "E-Card",
+  "releaseDate": "2003-01-15",
+  "code": "AQ",
+  "total": 186,
+  "official": 147,
+  "logo": "https://assets.tcgdex.net/en/ecard/ecard2/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ecard/ecard2/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "bog",
+  "name": "Best of game",
+  "series": "ecard",
+  "seriesName": "E-Card",
+  "releaseDate": "2002-12-01",
+  "total": 9,
+  "official": 9,
+  "symbol": "https://assets.tcgdex.net/univ/ecard/bog/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "ecard1",
+  "name": "Expedition Base Set",
+  "series": "ecard",
+  "seriesName": "E-Card",
+  "releaseDate": "2002-09-15",
+  "code": "EX",
+  "total": 165,
+  "official": 165,
+  "logo": "https://assets.tcgdex.net/en/ecard/ecard1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/ecard/ecard1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "lc",
+  "name": "Legendary Collection",
+  "series": "lc",
+  "seriesName": "Legendary Collection",
+  "releaseDate": "2002-05-24",
+  "code": "LC",
+  "total": 110,
+  "official": 110,
+  "logo": "https://assets.tcgdex.net/en/lc/lc/logo",
+  "symbol": "https://assets.tcgdex.net/univ/lc/lc/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "neo4",
+  "name": "Neo Destiny",
+  "series": "neo",
+  "seriesName": "Neo",
+  "releaseDate": "2002-02-28",
+  "code": "N4",
+  "total": 113,
+  "official": 105,
+  "logo": "https://assets.tcgdex.net/en/neo/neo4/logo",
+  "symbol": "https://assets.tcgdex.net/univ/neo/neo4/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "neo3",
+  "name": "Neo Revelation",
+  "series": "neo",
+  "seriesName": "Neo",
+  "releaseDate": "2001-09-21",
+  "code": "N3",
+  "total": 66,
+  "official": 64,
+  "logo": "https://assets.tcgdex.net/en/neo/neo3/logo",
+  "symbol": "https://assets.tcgdex.net/univ/neo/neo3/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "si1",
+  "name": "Southern Islands",
+  "series": "neo",
+  "seriesName": "Neo",
+  "releaseDate": "2001-07-31",
+  "code": "SI",
+  "total": 18,
+  "official": 18,
+  "logo": "https://assets.tcgdex.net/en/neo/si1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/neo/si1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "neo2",
+  "name": "Neo Discovery",
+  "series": "neo",
+  "seriesName": "Neo",
+  "releaseDate": "2001-06-01",
+  "code": "N2",
+  "total": 75,
+  "official": 75,
+  "logo": "https://assets.tcgdex.net/en/neo/neo2/logo",
+  "symbol": "https://assets.tcgdex.net/univ/neo/neo2/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "neo1",
+  "name": "Neo Genesis",
+  "series": "neo",
+  "seriesName": "Neo",
+  "releaseDate": "2000-12-16",
+  "code": "N1",
+  "total": 111,
+  "official": 111,
+  "logo": "https://assets.tcgdex.net/en/neo/neo1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/neo/neo1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "gym2",
+  "name": "Gym Challenge",
+  "series": "gym",
+  "seriesName": "Gym",
+  "releaseDate": "2000-10-16",
+  "code": "G2",
+  "total": 132,
+  "official": 132,
+  "logo": "https://assets.tcgdex.net/en/gym/gym2/logo",
+  "symbol": "https://assets.tcgdex.net/univ/gym/gym2/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "gym1",
+  "name": "Gym Heroes",
+  "series": "gym",
+  "seriesName": "Gym",
+  "releaseDate": "2000-08-14",
+  "code": "G1",
+  "total": 132,
+  "official": 132,
+  "logo": "https://assets.tcgdex.net/en/gym/gym1/logo",
+  "symbol": "https://assets.tcgdex.net/univ/gym/gym1/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "base5",
+  "name": "Team Rocket",
+  "series": "base",
+  "seriesName": "Base",
+  "releaseDate": "2000-04-24",
+  "code": "RO",
+  "total": 83,
+  "official": 82,
+  "logo": "https://assets.tcgdex.net/en/base/base5/logo",
+  "symbol": "https://assets.tcgdex.net/univ/base/base5/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "base4",
+  "name": "Base Set 2",
+  "series": "base",
+  "seriesName": "Base",
+  "releaseDate": "2000-02-24",
+  "code": "B2",
+  "total": 130,
+  "official": 130,
+  "logo": "https://assets.tcgdex.net/en/base/base4/logo",
+  "symbol": "https://assets.tcgdex.net/univ/base/base4/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "base3",
+  "name": "Fossil",
+  "series": "base",
+  "seriesName": "Base",
+  "releaseDate": "1999-10-10",
+  "code": "FO",
+  "total": 62,
+  "official": 62,
+  "logo": "https://assets.tcgdex.net/en/base/base3/logo",
+  "symbol": "https://assets.tcgdex.net/univ/base/base3/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "basep",
+  "name": "Wizards Black Star Promos",
+  "series": "base",
+  "seriesName": "Base",
+  "releaseDate": "1999-07-01",
+  "total": 53,
+  "official": 53,
+  "logo": "https://assets.tcgdex.net/en/base/basep/logo",
+  "symbol": "https://assets.tcgdex.net/univ/base/basep/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "base2",
+  "name": "Jungle",
+  "series": "base",
+  "seriesName": "Base",
+  "releaseDate": "1999-06-16",
+  "code": "JU",
+  "total": 64,
+  "official": 64,
+  "logo": "https://assets.tcgdex.net/en/base/base2/logo",
+  "symbol": "https://assets.tcgdex.net/univ/base/base2/symbol",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "base1",
+  "name": "Base Set",
+  "series": "base",
+  "seriesName": "Base",
+  "releaseDate": "1999-01-09",
+  "code": "BS",
+  "total": 102,
+  "official": 102,
+  "logo": "https://assets.tcgdex.net/en/base/base1/logo",
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ },
+ {
+  "id": "miscp",
+  "name": "Miscellaneous Promos",
+  "series": "misc",
+  "seriesName": "Miscellaneous",
+  "releaseDate": "1996-01-01",
+  "total": 1,
+  "official": 1,
+  "legal": {
+   "standard": false,
+   "expanded": false
+  }
+ }
+]

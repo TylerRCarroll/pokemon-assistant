@@ -34,6 +34,8 @@ export default defineConfig(({ command, isPreview, mode }) => {
         workbox: {
           // the game data chunks (learnsets, usage stats) are large; cache them all for offline use
           globPatterns: ['**/*.{js,css,html,png,svg,json}'],
+          // ...except the TCG's full card text (one chunk per set, ~14 MB in all): those cache as you open them
+          globIgnores: ['**/tcg-cards/**'],
           maximumFileSizeToCacheInBytes: 20 * 1024 * 1024,
           navigateFallback: `${base}index.html`,
           runtimeCaching: [
@@ -43,12 +45,37 @@ export default defineConfig(({ command, isPreview, mode }) => {
               handler: 'CacheFirst',
               options: { cacheName: 'sprites', expiration: { maxEntries: 2000, maxAgeSeconds: 60 * 60 * 24 * 90 } },
             },
+            {
+              // TCG card text for each set, fetched the first time a card from that set is opened
+              urlPattern: /\/assets\/tcg-cards\//,
+              handler: 'CacheFirst',
+              options: { cacheName: 'tcg-cards', expiration: { maxEntries: 400 } },
+            },
+            {
+              // TCGdex card scans
+              urlPattern: /^https:\/\/assets\.tcgdex\.net\//,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'tcg-images',
+                expiration: { maxEntries: 3000, maxAgeSeconds: 60 * 60 * 24 * 90 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
           ],
         },
       }),
     ],
     // the battle simulation workers import the sim and its data in chunks, which needs module workers
     worker: { format: 'es' as const },
+    build: {
+      rollupOptions: {
+        output: {
+          // the TCG's per-set card files get their own folder, so the service worker can leave them out of precaching
+          chunkFileNames: (chunk) =>
+            chunk.facadeModuleId?.replace(/\\/g, '/').includes('/data-src/tcg/cards/') ? 'assets/tcg-cards/[name]-[hash].js' : 'assets/[name]-[hash].js',
+        },
+      },
+    },
     // Showdown's battle save/restore (cloning for the advisor) writes references by class name
     // ("[Pokemon:p1a]"); minified class names ("[n:p1a]") don't restore, so keep them
     esbuild: { keepNames: true },

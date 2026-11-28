@@ -55,6 +55,13 @@ All six planned features are in:
 
 The Team Builder has a **Playthrough** mode (every mainline game from Red/Blue to Scarlet/Violet, including the remakes, plus Renegade Platinum and Unbound; Let's Go and Legends: Arceus aren't covered): pick how far you are, and warnings and swap suggestions only use Pokémon you could have by then, evolved as far as the level cap allows.
 
+**TCG** is a separate section for the Pokémon Trading Card Game (paper and TCG Live), with its own data and none of the video-game rulesets:
+
+- **Rules:** a plain-language guide, written for this app, from setup to deck building, with a search, FAQ and glossary. Links go to the official documents.
+- **Cards:** every English card (TCG Pocket excluded) from [TCGdex](https://tcgdex.dev). Filter by format, type, kind and set. Each card page shows its legality in Standard, Expanded and Gym Leader Challenge (and why not), its Prize count and other prints, and links rule terms in its text to the guide.
+- Card data: `npm run fetch:tcg` writes `data-src/tcg/`: the set list, a compact search index, and one card-text file per set (loaded on demand and left out of the offline precache). Responses are cached in `node_modules/.cache/tcgdex`, and `--fresh` refetches. Standard legality is worked out from regulation marks (`src/tcg/formats.ts`; bump `firstMark` at each rotation). The newest set, before TCGdex has its marks, is presumed legal. The Expanded and GLC banlists come from Bulbapedia.
+- Coming next: a collection, a deck planner, prices, and popular decks (see `docs/ROADMAP.md`).
+
 Ideas next: Unbound move tutors and custom-ability descriptions, Renegade Platinum evolution changes and encounters, a Pokémon Champions ruleset.
 
 ## Devices: sync, install, Android
@@ -94,5 +101,7 @@ Back up `pokeplanner-release.p12` and its password somewhere safe (a password ma
 Icons and splash screens come from `assets/icon.svg` (`npm run icons`).
 
 ## Credits
+
+- Pokémon TCG card data and scans: [TCGdex](https://tcgdex.dev). Banlists: Bulbapedia.
 
 Game data from [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) via `@pkmn`. Unbound data from the Unbound community documentation, Skeli's Dynamic Pokémon Expansion, and hzla's Unbound calc. Pokémon is © Nintendo / Game Freak / The Pokémon Company. This is a non-commercial fan project.

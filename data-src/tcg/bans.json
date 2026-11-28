@@ -1,0 +1,257 @@
+{
+ "checked": "2026-11-28",
+ "source": {
+  "expanded": "https://bulbapedia.bulbagarden.net/wiki/Expanded_format_(TCG)#Banned_cards",
+  "glc": "https://bulbapedia.bulbagarden.net/wiki/Category:Banned_cards_in_the_Gym_Leader_Challenge_format"
+ },
+ "expanded": [
+  {
+   "set": "Noble Victories",
+   "name": "Archeops",
+   "number": "67",
+   "id": "bw3-67"
+  },
+  {
+   "set": "Dark Explorers",
+   "name": "Sableye",
+   "number": "62",
+   "id": "bw5-62"
+  },
+  {
+   "set": "Plasma Freeze",
+   "name": "Ghetsis",
+   "number": "101",
+   "id": "bw9-101"
+  },
+  {
+   "set": "XY",
+   "name": "Red Card",
+   "number": "124",
+   "id": "xy1-124"
+  },
+  {
+   "set": "Flashfire",
+   "name": "Milotic",
+   "number": "23",
+   "id": "xy2-23"
+  },
+  {
+   "set": "Phantom Forces",
+   "name": "Lysandre's Trump Card",
+   "number": "99",
+   "id": "xy4-99"
+  },
+  {
+   "set": "Primal Clash",
+   "name": "Maxie's Hidden Ball Trick",
+   "number": "133",
+   "id": "xy5-133"
+  },
+  {
+   "set": "Ancient Origins",
+   "name": "Forest of Giant Plants",
+   "number": "74",
+   "id": "xy7-74"
+  },
+  {
+   "set": "Ancient Origins",
+   "name": "Hex Maniac",
+   "number": "75",
+   "id": "xy7-75"
+  },
+  {
+   "set": "BREAKpoint",
+   "name": "Delinquent",
+   "number": "98",
+   "id": "xy9-98"
+  },
+  {
+   "set": "BREAKpoint",
+   "name": "Puzzle of Time",
+   "number": "109",
+   "id": "xy9-109"
+  },
+  {
+   "set": "Shining Legends",
+   "name": "Marshadow",
+   "number": "45",
+   "id": "sm3.5-45"
+  },
+  {
+   "set": "Ultra Prism",
+   "name": "Oranguru",
+   "number": "114",
+   "id": "sm5-114"
+  },
+  {
+   "set": "Forbidden Light",
+   "name": "Flabébé",
+   "number": "83",
+   "id": "sm6-83"
+  },
+  {
+   "set": "Lost Thunder",
+   "name": "Unown",
+   "number": "90",
+   "id": "sm8-90"
+  },
+  {
+   "set": "Lost Thunder",
+   "name": "Unown",
+   "number": "91",
+   "id": "sm8-91"
+  },
+  {
+   "set": "Unbroken Bonds",
+   "name": "Mismagius",
+   "number": "78",
+   "id": "sm10-78"
+  },
+  {
+   "set": "Unbroken Bonds",
+   "name": "Chip-Chip Ice Axe",
+   "number": "165",
+   "id": "sm10-165"
+  },
+  {
+   "set": "Unbroken Bonds",
+   "name": "Lt. Surge's Strategy",
+   "number": "178",
+   "id": "sm10-178"
+  },
+  {
+   "set": "Unified Minds",
+   "name": "Reset Stamp",
+   "number": "206",
+   "id": "sm11-206"
+  },
+  {
+   "set": "Hidden Fates",
+   "name": "Jessie & James",
+   "number": "58",
+   "id": "sm115-58"
+  },
+  {
+   "set": "Cosmic Eclipse",
+   "name": "Duskull",
+   "number": "83",
+   "id": "sm12-83"
+  },
+  {
+   "set": "Cosmic Eclipse",
+   "name": "Island Challenge Amulet",
+   "number": "194",
+   "id": "sm12-194"
+  },
+  {
+   "set": "Rebel Clash",
+   "name": "Flapple",
+   "number": "22",
+   "id": "swsh2-22"
+  },
+  {
+   "set": "Rebel Clash",
+   "name": "Scoop Up Net",
+   "number": "165",
+   "id": "swsh2-165"
+  },
+  {
+   "set": "Unified Minds",
+   "name": "Blaine's Quiz Show",
+   "number": "186",
+   "id": "sm11-186"
+  },
+  {
+   "name": "Shaymin-EX",
+   "set": "Roaring Skies",
+   "number": "77",
+   "id": "xy6-77"
+  },
+  {
+   "name": "Medicham V",
+   "set": "Evolving Skies",
+   "number": "83",
+   "id": "swsh7-83"
+  }
+ ],
+ "glc": [
+  {
+   "name": "Chip-Chip Ice Axe",
+   "set": "Unbroken Bonds",
+   "number": "165",
+   "id": "sm10-165"
+  },
+  {
+   "name": "Dimension Valley",
+   "set": "Phantom Forces",
+   "number": "93",
+   "id": "xy4-93"
+  },
+  {
+   "name": "Double Colorless Energy",
+   "set": "Base Set",
+   "number": "96",
+   "id": "base1-96"
+  },
+  {
+   "name": "Duskull",
+   "set": "Cosmic Eclipse",
+   "number": "83",
+   "id": "sm12-83"
+  },
+  {
+   "name": "Forest of Giant Plants",
+   "set": "Ancient Origins",
+   "number": "74",
+   "id": "xy7-74"
+  },
+  {
+   "name": "Hiker",
+   "set": "Celestial Storm",
+   "number": "133",
+   "id": "sm7-133"
+  },
+  {
+   "name": "Kyogre",
+   "set": "Shining Fates",
+   "number": "21",
+   "id": "swsh4.5-21"
+  },
+  {
+   "name": "Lysandre's Trump Card",
+   "set": "Phantom Forces",
+   "number": "99",
+   "id": "xy4-99"
+  },
+  {
+   "name": "Marshadow",
+   "set": "Shining Legends",
+   "number": "45",
+   "id": "sm3.5-45"
+  },
+  {
+   "name": "Oranguru",
+   "set": "Ultra Prism",
+   "number": "114",
+   "id": "sm5-114"
+  },
+  {
+   "name": "Pokémon Research Lab",
+   "set": "Unified Minds",
+   "number": "205",
+   "id": "sm11-205"
+  },
+  {
+   "name": "Raikou",
+   "set": "Vivid Voltage",
+   "number": "50",
+   "id": "swsh4-50"
+  },
+  {
+   "name": "Twin Energy",
+   "set": "Rebel Clash",
+   "number": "174",
+   "id": "swsh2-174"
+  }
+ ]
+}

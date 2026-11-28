@@ -14,6 +14,7 @@ const NAV = [
   { to: '/calc', label: 'Calc' },
   { to: '/battle', label: 'Battle' },
   { to: '/trainer', label: 'Trainer' },
+  { to: '/tcg', label: 'TCG' },
   { to: '/backup', label: 'Backup' },
 ];
 
@@ -133,6 +134,8 @@ export function Layout() {
   const location = useLocation();
   const [menu, setMenu] = useState(false);
   const page = NAV.find((n) => location.pathname.startsWith(n.to))?.label;
+  // the card game has nothing to do with the video-game rulesets
+  const tcg = location.pathname.startsWith('/tcg');
 
   // the menu closes when you go somewhere, or press Escape
   useEffect(() => setMenu(false), [location.pathname]);
@@ -160,9 +163,9 @@ export function Layout() {
             <span className="font-bold">PokéPlanner</span>
             {page && <span className="text-slate-500"> · {page}</span>}
           </div>
-          <DraftNotice />
+          {!tcg && <DraftNotice />}
           <SyncStatus dot />
-          <RulesetSelect compact />
+          {!tcg && <RulesetSelect compact />}
         </div>
 
         {/* wider screens: the full bar */}
@@ -177,8 +180,8 @@ export function Layout() {
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <SyncStatus />
-            <DraftNotice />
-            <RulesetSelect />
+            {!tcg && <DraftNotice />}
+            {!tcg && <RulesetSelect />}
             <ThemeButton value={theme} onChange={setTheme} />
           </div>
         </div>
