@@ -5,11 +5,12 @@ import { useBoxStore } from './box';
 import { usePlaythroughStore } from './playthrough';
 import { useQuizStore } from './quiz';
 import { useRulesetStore } from './ruleset';
+import { useCollectionStore, useDecksStore } from './tcg';
 import { useTeamsStore } from './teams';
 import { useTrainerPrefs } from './trainerPrefs';
 
 /** Every persisted store, so synced data can be reloaded into the running app */
-const STORES = [useTeamsStore, useBoxStore, useQuizStore, usePlaythroughStore, useTrainerPrefs, useRulesetStore];
+const STORES = [useTeamsStore, useBoxStore, useQuizStore, usePlaythroughStore, useTrainerPrefs, useRulesetStore, useDecksStore, useCollectionStore];
 
 type Status = 'off' | 'idle' | 'syncing' | 'error';
 

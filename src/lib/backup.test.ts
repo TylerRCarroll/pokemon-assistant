@@ -87,6 +87,28 @@ describe('backups', () => {
     expect(plan.summary).toContain('PC: 1 new, 1 updated, 1 deleted');
   });
 
+  it('merges TCG decks and collection entries by id, keeping removals', () => {
+    const deck = (id: string, updatedAt: number, name = id) => ({ id, name, format: 'standard', cards: [], createdAt: 0, updatedAt });
+    const owned = (cardId: string, qty: number, updatedAt: number) => ({ id: `${cardId}|normal`, cardId, variant: 'normal', qty, updatedAt });
+    const local = {
+      'pokeplanner:tcg-decks': store({ decks: [deck('a', 5, 'Mine'), deck('old', 1)], deleted: {} }),
+      'pokeplanner:tcg-collection': store({ cards: [owned('sv01-196', 2, 5), owned('sv01-001', 1, 1)], deleted: {} }),
+    };
+    const backup = createBackup(
+      fakeStorage({
+        'pokeplanner:tcg-decks': JSON.stringify(store({ decks: [deck('a', 3, 'Theirs'), deck('b', 2)], deleted: { old: 4 } })),
+        'pokeplanner:tcg-collection': JSON.stringify(store({ cards: [owned('sv01-196', 4, 9)], deleted: { 'sv01-001|normal': 2 } })),
+      }),
+    );
+    const plan = planImport(local, backup, 'merge');
+    const decks = JSON.parse(plan.writes['pokeplanner:tcg-decks']).state.decks;
+    expect(decks.map((d: { name: string }) => d.name).sort()).toEqual(['Mine', 'b']);
+    const cards = JSON.parse(plan.writes['pokeplanner:tcg-collection']).state.cards;
+    expect(cards).toEqual([owned('sv01-196', 4, 9)]);
+    expect(plan.summary).toContain('TCG decks: 1 new, 0 updated, 1 deleted');
+    expect(plan.summary).toContain('TCG collection: 0 new, 1 updated, 1 deleted');
+  });
+
   it('replace makes this browser match the backup, removing stores it lacks', () => {
     const local = { 'pokeplanner:teams': store({ teams: [team('a', 1)] }), 'pokeplanner:quiz': store({ byRuleset: {} }) };
     const backup = createBackup(fakeStorage({ 'pokeplanner:teams': JSON.stringify(store({ teams: [team('z', 1)] })) }));

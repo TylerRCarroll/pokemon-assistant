@@ -60,7 +60,13 @@ The Team Builder has a **Playthrough** mode (every mainline game from Red/Blue t
 - **Rules:** a plain-language guide, written for this app, from setup to deck building, with a search, FAQ and glossary. Links go to the official documents.
 - **Cards:** every English card (TCG Pocket excluded) from [TCGdex](https://tcgdex.dev). Filter by format, type, kind and set. Each card page shows its legality in Standard, Expanded and Gym Leader Challenge (and why not), its Prize count and other prints, and links rule terms in its text to the guide.
 - Card data: `npm run fetch:tcg` writes `data-src/tcg/`: the set list, a compact search index, and one card-text file per set (loaded on demand and left out of the offline precache). Responses are cached in `node_modules/.cache/tcgdex`, and `--fresh` refetches. Standard legality is worked out from regulation marks (`src/tcg/formats.ts`; bump `firstMark` at each rotation). The newest set, before TCGdex has its marks, is presumed legal. The Expanded and GLC banlists come from Bulbapedia.
-- Coming next: a collection, a deck planner, prices, and popular decks (see `docs/ROADMAP.md`).
+- **Decks:** build by search, or paste a list from TCG Live or Limitless. Each deck is checked against its format's rules: 60 cards, copy limits across prints, ACE SPEC, Radiant, the card pool, and GLC's singleton and one-type rules.
+  - It's also checked against rules of thumb: draw and search counts, evolution lines, Energy types for its attacks, mulligan rate.
+  - You get odds (mulligan, opening draw and search, each card by turn 2, all copies prized), a breakdown of what the cards do, and Prize liability.
+  - *Copy for TCG Live* exports the list, saving a text file where the clipboard isn't available.
+- **Collection:** the cards you own, per print and finish (normal, holo, reverse, 1st Edition), with set completion. Decks show what you still need; any print that plays the same counts.
+- Decks and the collection are synced and backed up like teams (`pokeplanner:tcg-decks`, `pokeplanner:tcg-collection`).
+- Coming next: prices and popular decks (see `docs/ROADMAP.md`).
 
 Ideas next: Unbound move tutors and custom-ability descriptions, Renegade Platinum evolution changes and encounters, a Pokémon Champions ruleset.
 

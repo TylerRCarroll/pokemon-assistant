@@ -1,12 +1,15 @@
-import { useMemo, type ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { card, link } from '../../components/ui';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { card, input, link } from '../../components/ui';
+import { useCollectionStore, useDecksStore, VARIANT_LABEL, type Variant } from '../../state/tcg';
 import { usePromise } from '../../lib/usePromise';
 import { getCard, getSet, illegalReason, isPresumed, kindLabel, legalIn, loadIndex, prizeCount, SETS } from '../../tcg/cards';
 import { FORMATS, STANDARD } from '../../tcg/formats';
 import { printsOf } from '../../tcg/search';
 import { CardImage, CardText, EnergyCost, EnergyIcon } from './bits';
 import { CardTile } from './CardsPage';
+import { QtyStepper } from './CollectionPage';
+import type { TcgCard } from '../../tcg/types';
 
 export function CardDetail() {
   const { id = '' } = useParams();
@@ -145,6 +148,8 @@ export function CardDetail() {
             )}
           </section>
 
+          <MineAndDecks card={c} />
+
           <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
             <Info label="Set">
               <Link to={`/tcg/cards?set=${c.set}`} className={link}>
@@ -176,6 +181,75 @@ export function CardDetail() {
         </section>
       )}
     </div>
+  );
+}
+
+/** How many you own in each finish this card was printed in, and a quick add to one of your decks */
+function MineAndDecks({ card: c }: { card: TcgCard }) {
+  const all = useCollectionStore((s) => s.cards);
+  const owned = useMemo(() => all.filter((o) => o.cardId === c.id), [all, c.id]);
+  const setQty = useCollectionStore((s) => s.setQty);
+  const decks = useDecksStore((s) => s.decks);
+  const { setCount, createDeck } = useDecksStore.getState();
+  const navigate = useNavigate();
+  const [deckId, setDeckId] = useState('');
+  const [added, setAdded] = useState<string>();
+
+  const variants = (['normal', 'holo', 'reverse', 'firstEdition'] as Variant[]).filter((v) => c.variants[v]);
+  // anything already owned in a finish the data doesn't list still gets its row
+  for (const o of owned) if (!variants.includes(o.variant)) variants.push(o.variant);
+  if (!variants.length) variants.push('normal');
+  const target = decks.find((d) => d.id === deckId) ?? [...decks].sort((a, b) => b.updatedAt - a.updatedAt)[0];
+
+  const addToDeck = () => {
+    if (!target) {
+      navigate(`/tcg/decks/${createDeck(`${c.name} deck`, 'standard', [{ id: c.id, count: 1 }])}`);
+      return;
+    }
+    const has = target.cards.find((x) => x.id === c.id)?.count ?? 0;
+    setCount(target.id, c.id, has + 1);
+    setAdded(`Added to ${target.name} (${has + 1} there now).`);
+    setTimeout(() => setAdded(undefined), 3000);
+  };
+
+  return (
+    <section className={`${card} space-y-3 p-3 text-sm`}>
+      <div>
+        <h2 className="mb-1 font-semibold">Your copies</h2>
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          {variants.map((v) => (
+            <div key={v} className="flex items-center gap-2">
+              <span className="text-slate-600 dark:text-slate-400">{VARIANT_LABEL[v]}</span>
+              <QtyStepper qty={owned.find((o) => o.variant === v)?.qty ?? 0} onChange={(q) => setQty(c.id, v, q)} label={`${VARIANT_LABEL[v]} ${c.name}`} />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {decks.length > 1 && (
+          <select value={target?.id ?? ''} onChange={(e) => setDeckId(e.target.value)} className={input} aria-label="Deck to add to">
+            {[...decks]
+              .sort((a, b) => b.updatedAt - a.updatedAt)
+              .map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+          </select>
+        )}
+        <button onClick={addToDeck} className="rounded border border-slate-300 px-3 py-1 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">
+          {target ? (decks.length > 1 ? 'Add to deck' : `Add to ${target.name}`) : 'Start a deck with this'}
+        </button>
+        {added && (
+          <span className="text-emerald-700 dark:text-emerald-400">
+            {added}{' '}
+            <Link to={`/tcg/decks/${target?.id}`} className={link}>
+              Open
+            </Link>
+          </span>
+        )}
+      </div>
+    </section>
   );
 }
 

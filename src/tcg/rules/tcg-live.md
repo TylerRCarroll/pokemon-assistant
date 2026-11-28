@@ -19,7 +19,7 @@ Paper and **Pokémon TCG Live** (the official free app for PC, Mac, iOS and Andr
   8 Basic Psychic Energy MEE 13
   ```
 
-  Limitless TCG uses the same format, and the **Decks** tab (coming soon) will import and export it.
+  Limitless TCG uses the same format, and the **Decks** tab imports and exports it.
 
 ## Collecting
 

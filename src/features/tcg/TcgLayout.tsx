@@ -4,8 +4,8 @@ const TABS: { to: string; label: string; soon?: boolean }[] = [
   { to: '/tcg/rules', label: 'Rules' },
   { to: '/tcg/cards', label: 'Cards' },
   { to: '/tcg/meta', label: 'Meta', soon: true },
-  { to: '/tcg/decks', label: 'Decks', soon: true },
-  { to: '/tcg/collection', label: 'Collection', soon: true },
+  { to: '/tcg/decks', label: 'Decks' },
+  { to: '/tcg/collection', label: 'Collection' },
   { to: '/tcg/prices', label: 'Prices', soon: true },
 ];
 

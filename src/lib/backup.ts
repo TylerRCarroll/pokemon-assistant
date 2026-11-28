@@ -121,6 +121,17 @@ function mergeStore(key: string, local: Stored, incoming: Stored, summary: strin
     if (counts) summary.push(`PC: ${counts}`);
     return { ...local, state: { ...local.state, mons: list, deleted } };
   }
+  // the card game: decks like teams, the collection like the PC (an entry at 0 copies stays deleted)
+  if (name === 'tcg-decks') {
+    const { list, deleted, counts } = mergeDated(local, incoming, 'decks');
+    if (counts) summary.push(`TCG decks: ${counts}`);
+    return { ...local, state: { ...local.state, decks: list, deleted } };
+  }
+  if (name === 'tcg-collection') {
+    const { list, deleted, counts } = mergeDated(local, incoming, 'cards');
+    if (counts) summary.push(`TCG collection: ${counts}`);
+    return { ...local, state: { ...local.state, cards: list, deleted } };
+  }
   if (name === 'quiz') {
     type Progress = { answered: number };
     const mine = (local.state.byRuleset ?? {}) as Record<string, Progress>;
