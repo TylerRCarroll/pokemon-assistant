@@ -2,7 +2,7 @@ import { Fragment, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Tooltip } from '../../components/Tooltip';
 import { input } from '../../components/ui';
-import { cardImage, illegalReason, isPresumed, legalIn, SETS } from '../../tcg/cards';
+import { cardImage, illegalReason, isPresumed, legalIn, limitlessImage, SETS } from '../../tcg/cards';
 import { FORMATS, type FormatId } from '../../tcg/formats';
 import { RULE_TERMS } from '../../tcg/rules';
 import type { EnergyType, IndexRow } from '../../tcg/types';
@@ -47,7 +47,13 @@ export function EnergyCost({ cost }: { cost: EnergyType[] }) {
   );
 }
 
-/** A card scan from TCGdex, with a plain text stand-in when there's no scan or it fails to load */
+// How TCGdex's image server is doing this session: after a few failures and no successes it's probably down,
+// so cards go straight to the backup instead of waiting on a failed request each
+let tcgdexLoaded = 0;
+let tcgdexFailed = 0;
+const tcgdexDown = () => tcgdexFailed >= 3 && tcgdexLoaded === 0;
+
+/** A card scan from TCGdex, then Limitless's copy if that fails, then a plain text stand-in */
 export function CardImage({
   card,
   size = 'low',
@@ -57,14 +63,29 @@ export function CardImage({
   size?: 'low' | 'high';
   className?: string;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string[]>([]);
   const name = 'i' in card ? card.n : card.name;
   const hasImage = 'i' in card ? !!card.img : !!card.hasImage;
-  const src = hasImage && !failed ? cardImage(card, size) : undefined;
+  const tcgdex = hasImage ? cardImage(card, size) : undefined;
+  const backup = limitlessImage(card, size);
+  const sources = (tcgdexDown() ? [backup, tcgdex] : [tcgdex, backup]).filter((s): s is string => !!s);
+  const src = sources.find((s) => !failed.includes(s));
   return (
     <div className={`relative aspect-[63/88] overflow-hidden rounded-[4.5%] bg-slate-200 dark:bg-slate-800 ${className}`}>
       {src ? (
-        <img src={src} alt={name} loading="lazy" decoding="async" onError={() => setFailed(true)} className="h-full w-full object-cover" />
+        <img
+          key={src}
+          src={src}
+          alt={name}
+          loading="lazy"
+          decoding="async"
+          onLoad={() => src === tcgdex && tcgdexLoaded++}
+          onError={() => {
+            if (src === tcgdex) tcgdexFailed++;
+            setFailed((f) => [...f, src]);
+          }}
+          className="h-full w-full object-cover"
+        />
       ) : (
         <div className="flex h-full items-center justify-center p-2 text-center text-xs text-slate-500">{name}</div>
       )}

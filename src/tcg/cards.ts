@@ -48,6 +48,23 @@ export function cardImage(card: { set: string; number: string } | IndexRow, size
   return set && `https://assets.tcgdex.net/en/${set.series}/${setId}/${number}/${size}.webp`;
 }
 
+const LIMITLESS = 'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci';
+
+/**
+ * Limitless's copy of the official scan, the backup when TCGdex's image server is down or has no scan yet. Found
+ * by printed set code and number: main sets from Black & White (2011) on, Scarlet & Violet and Mega Evolution
+ * promos, and gallery subsets ("CRZ:GG" card GG01 is CRZ_GG1). Older sets, McDonald's promos and trainer kits
+ * aren't there; those 404 and fall through to the text stand-in.
+ */
+export function limitlessImage(card: { set: string; number: string } | IndexRow, size: 'low' | 'high' = 'low'): string | undefined {
+  const [setId, number] = 'i' in card ? [card.s, card.no] : [card.set, card.number];
+  const code = setById.get(setId)?.code?.split(':')[0];
+  const m = /^([A-Za-z]*)0*(\d+)$/.exec(number);
+  if (!code || !m) return undefined;
+  const no = m[1] ? `${m[1].toUpperCase()}${m[2]}` : m[2].padStart(3, '0');
+  return `${LIMITLESS}/${code}/${code}_${no}_R_EN_${size === 'high' ? 'LG' : 'SM'}.png`;
+}
+
 // Popular decks, one lazy chunk per format (scripts/fetch-meta.ts)
 const metaLoaders = import.meta.glob<MetaFile>('../../data-src/tcg/meta/*.json', { import: 'default' });
 

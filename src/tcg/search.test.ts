@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { legalIn, illegalReason, setOfId } from './cards';
+import { legalIn, illegalReason, limitlessImage, setOfId } from './cards';
 import { searchCards } from './search';
 import {
   FLAG_ACE_SPEC,
@@ -116,5 +116,21 @@ describe('setOfId', () => {
     expect(setOfId('sv01-001')).toBe('sv01');
     expect(setOfId('tk-sm-l-12')).toBe('tk-sm-l');
     expect(setOfId('sv10.5b-086')).toBe('sv10.5b');
+  });
+});
+
+describe('backup card images from Limitless', () => {
+  const at = (set: string, number: string, size?: 'low' | 'high') => limitlessImage({ set, number }, size)?.replace(/^.*\/tpci\//, '');
+  it('builds the address from the printed set code and a three-digit number', () => {
+    expect(at('sv01', '196')).toBe('SVI/SVI_196_R_EN_SM.png');
+    expect(at('me02.5', '57')).toBe('ASC/ASC_057_R_EN_SM.png');
+    expect(at('sv01', '196', 'high')).toBe('SVI/SVI_196_R_EN_LG.png');
+  });
+  it('files gallery subsets under the main set, without the zero padding', () => {
+    expect(at('swsh12.5gg', 'GG01')).toBe('CRZ/CRZ_GG1_R_EN_SM.png');
+    expect(at('swsh12tg', 'TG05')).toBe('SIT/SIT_TG5_R_EN_SM.png');
+  });
+  it('gives up on sets without a code', () => {
+    expect(at('nope', '1')).toBeUndefined();
   });
 });

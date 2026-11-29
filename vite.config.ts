@@ -52,11 +52,23 @@ export default defineConfig(({ command, isPreview, mode }) => {
               options: { cacheName: 'tcg-cards', expiration: { maxEntries: 400 } },
             },
             {
-              // TCGdex card scans
+              // TCGdex card scans. Images load cross-origin without CORS, so the cache can't tell a scan from an
+              // error page (both are "opaque"); refreshing in the background replaces any error it kept, such as
+              // the 503s from TCGdex's outage, once the server is back.
               urlPattern: /^https:\/\/assets\.tcgdex\.net\//,
-              handler: 'CacheFirst',
+              handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'tcg-images',
+                expiration: { maxEntries: 3000, maxAgeSeconds: 60 * 60 * 24 * 90 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              // Limitless's copies of the scans, the backup (see limitlessImage); its files never change
+              urlPattern: /^https:\/\/limitlesstcg\.nyc3\.cdn\.digitaloceanspaces\.com\/tpci\//,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'tcg-images-backup',
                 expiration: { maxEntries: 3000, maxAgeSeconds: 60 * 60 * 24 * 90 },
                 cacheableResponse: { statuses: [0, 200] },
               },
