@@ -5,21 +5,31 @@ import { usePromise } from '../../lib/usePromise';
 import { useCollectionStore, useDecksStore } from '../../state/tcg';
 import { getCard, getSet, loadMeta } from '../../tcg/cards';
 import { normName } from '../../tcg/decklist';
-import { formatInfo, type FormatId } from '../../tcg/formats';
+import { FORMATS, formatInfo, type FormatId } from '../../tcg/formats';
 import { deckCards, decksFromCollection, type BuildLine, type CollectionDeck, type CollectionMode } from '../../tcg/fromCollection';
 import { usd } from '../../tcg/prices';
+import type { MetaFile } from '../../tcg/meta';
 import type { IndexRow } from '../../tcg/types';
 import { CardImage, Segmented } from './bits';
 import { snapUnit, useSnapshot } from './usePrices';
 import { signature, type TcgData } from './useTcg';
 
-/** Tournament decks you could build from the cards you own, best covered first */
-export function CollectionSuggest({ format, tcg }: { format: FormatId; tcg: TcgData }) {
+type FormatPick = FormatId | 'any';
+type FormatDeck = CollectionDeck & { format: FormatId };
+
+/** Tournament decks you could build from the cards you own, best covered first, in one format or all of them */
+export function CollectionSuggest({ format: initial, tcg }: { format: FormatId; tcg: TcgData }) {
   const owned = useCollectionStore((s) => s.cards);
   const decks = useDecksStore((s) => s.decks);
   const [mode, setMode] = useState<CollectionMode>('free');
+  const [pick, setPick] = useState<FormatPick>(initial);
   const snap = useSnapshot();
-  const { data: meta, loading } = usePromise(() => loadMeta(format), [format]);
+  const formats = pick === 'any' ? FORMATS.map((f) => f.id) : [pick];
+  const { data: metas, loading } = usePromise(
+    async () => (await Promise.all(formats.map((f) => loadMeta(f)))).filter((m): m is MetaFile => !!m),
+    [pick],
+  );
+  const meta = metas?.length ? metas : undefined;
 
   // Pokémon play as the same card only with the same attacks and Abilities, which needs their text
   const ownedKey = owned.map((o) => o.cardId).join(',');
@@ -30,23 +40,32 @@ export function CollectionSuggest({ format, tcg }: { format: FormatId; tcg: TcgD
     const add = (id: string) => tcg.byId.get(id)?.c === 'P' && ids.add(id);
     owned.forEach((o) => add(o.cardId));
     decks.forEach((d) => d.cards.forEach((c) => add(c.id)));
-    meta.archetypes.forEach((a) => a.samples.forEach((s) => s.cards.forEach((c) => add(c.id))));
+    meta.forEach((m) => m.archetypes.forEach((a) => a.samples.forEach((s) => s.cards.forEach((c) => add(c.id)))));
     const list = [...ids];
     const cards = await Promise.all(list.map((id) => getCard(id)));
     return new Map(list.map((id, i) => [id, cards[i] ? signature(cards[i]!) : (tcg.byId.get(id)?.n ?? id)]));
   }, [meta, ownedKey, deckKey, tcg]);
 
-  const suggestions = useMemo(() => {
+  const suggestions = useMemo((): FormatDeck[] | undefined => {
     if (!meta || !keys) return undefined;
     const playKey = (r: IndexRow) => (r.c === 'P' ? (keys.get(r.i) ?? r.n) : normName(r.n));
-    return decksFromCollection({ meta, format, rows: tcg.byId, owned, decks, mode, playKey });
-  }, [meta, keys, format, tcg, owned, decks, mode]);
+    const all = meta.flatMap((m) =>
+      decksFromCollection({ meta: m, format: m.format, rows: tcg.byId, owned, decks, mode, playKey }).map((d) => ({ ...d, format: m.format })),
+    );
+    // across formats: fewest cards to get first, then the more played deck
+    return all.sort((a, b) => a.missing - b.missing || b.arch.share - a.arch.share).slice(0, pick === 'any' ? 9 : 6);
+  }, [meta, keys, tcg, owned, decks, mode, pick]);
 
-  const name = formatInfo(format).name;
+  const name = pick === 'any' ? 'any format' : formatInfo(pick).name;
   return (
     <section className={`${card} space-y-3 p-3 text-sm`}>
+      <h2 className="font-semibold">Decks from your collection</h2>
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto font-semibold">{name} decks from your collection</h2>
+        <Segmented<FormatPick>
+          value={pick}
+          onChange={setPick}
+          options={[...FORMATS.map((f) => ({ value: f.id as FormatPick, label: f.id === 'glc' ? 'GLC' : f.name })), { value: 'any', label: 'Any' }]}
+        />
         <Segmented
           value={mode}
           onChange={setMode}
@@ -67,7 +86,7 @@ export function CollectionSuggest({ format, tcg }: { format: FormatId; tcg: TcgD
         <p className="text-slate-600 dark:text-slate-400">
           Your <Link to="/tcg/collection" className={link}>collection</Link> is empty. Add the cards you own and this will find tournament decks you can build from them.
         </p>
-      ) : !meta && !loading ? (
+      ) : !meta && !loading && metas ? (
         <p className="text-slate-600 dark:text-slate-400">There are no tournament lists for {name} to build from.</p>
       ) : !suggestions ? (
         <p className="text-slate-500">Matching your cards against {name} tournament lists…</p>
@@ -79,7 +98,15 @@ export function CollectionSuggest({ format, tcg }: { format: FormatId; tcg: TcgD
       ) : (
         <ul className="space-y-2">
           {suggestions.map((d) => (
-            <Suggestion key={d.arch.id} deck={d} format={format} tcg={tcg} mode={mode} unit={snap ? (id) => snapUnit(snap, id) : undefined} />
+            <Suggestion
+              key={`${d.format}-${d.arch.id}`}
+              deck={d}
+              format={d.format}
+              showFormat={pick === 'any'}
+              tcg={tcg}
+              mode={mode}
+              unit={snap ? (id) => snapUnit(snap, id) : undefined}
+            />
           ))}
         </ul>
       )}
@@ -87,7 +114,21 @@ export function CollectionSuggest({ format, tcg }: { format: FormatId; tcg: TcgD
   );
 }
 
-function Suggestion({ deck: d, format, tcg, mode, unit }: { deck: CollectionDeck; format: FormatId; tcg: TcgData; mode: CollectionMode; unit?: (id: string) => number | undefined }) {
+function Suggestion({
+  deck: d,
+  format,
+  showFormat,
+  tcg,
+  mode,
+  unit,
+}: {
+  deck: CollectionDeck;
+  format: FormatId;
+  showFormat: boolean;
+  tcg: TcgData;
+  mode: CollectionMode;
+  unit?: (id: string) => number | undefined;
+}) {
   const createDeck = useDecksStore((s) => s.createDeck);
   const updateDeck = useDecksStore((s) => s.updateDeck);
   const navigate = useNavigate();
@@ -130,6 +171,9 @@ function Suggestion({ deck: d, format, tcg, mode, unit }: { deck: CollectionDeck
             <Link to={`/tcg/meta/${format}/${d.arch.id}`} className="font-semibold hover:underline">
               {d.arch.name}
             </Link>
+            {showFormat && (
+              <span className="rounded bg-slate-100 px-1.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">{formatInfo(format).name}</span>
+            )}
             <span className="text-xs text-slate-500">{d.arch.share < 0.005 ? 'under 1%' : `${Math.round(d.arch.share * 100)}%`} of the format</span>
           </div>
           <div className="h-1.5 overflow-hidden rounded bg-slate-200 dark:bg-slate-700" aria-hidden>
