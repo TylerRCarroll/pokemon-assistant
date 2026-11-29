@@ -41,7 +41,7 @@ export function useDeckEntries(cards: DeckCard[] | undefined, tcg: TcgData | und
 }
 
 /** What makes two Pokémon prints the same card for play: name plus attacks and Abilities */
-const signature = (c: TcgCard) =>
+export const signature = (c: TcgCard) =>
   `${c.name}|${[...(c.attacks ?? []), ...(c.abilities ?? [])]
     .map((a) => a.name)
     .join(',')

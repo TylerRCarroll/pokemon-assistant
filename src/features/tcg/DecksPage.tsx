@@ -5,6 +5,7 @@ import { useDecksStore } from '../../state/tcg';
 import type { ParsedList } from '../../tcg/decklist';
 import { FORMATS, formatInfo, type FormatId } from '../../tcg/formats';
 import { CardImage } from './bits';
+import { CollectionSuggest } from './CollectionSuggest';
 import { useTcg, type TcgData } from './useTcg';
 
 export function DecksPage() {
@@ -14,6 +15,7 @@ export function DecksPage() {
   const navigate = useNavigate();
   const [format, setFormat] = useState<FormatId>('standard');
   const [importing, setImporting] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
 
   const sorted = [...decks].sort((a, b) => b.updatedAt - a.updatedAt);
 
@@ -41,7 +43,16 @@ export function DecksPage() {
         >
           Import a list…
         </button>
+        <button
+          onClick={() => setSuggesting(!suggesting)}
+          aria-expanded={suggesting}
+          className="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+        >
+          Suggest from my collection…
+        </button>
       </div>
+
+      {suggesting && tcg && <CollectionSuggest format={format} tcg={tcg} />}
 
       {importing && tcg && (
         <ImportPanel
