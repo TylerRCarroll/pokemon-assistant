@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { card, input } from '../../components/ui';
 import { matches } from '../../lib/search';
 import { useCollectionStore, VARIANT_LABEL, type OwnedCard } from '../../state/tcg';
 import { getSet, SETS } from '../../tcg/cards';
 import { exportDeck } from '../../tcg/decklist';
-import { usd } from '../../tcg/prices';
-import type { IndexRow } from '../../tcg/types';
+import { finishesOf, usd } from '../../tcg/prices';
+import type { IndexRow, TcgCard } from '../../tcg/types';
 import { CardImage } from './bits';
 import { CardSearchBox } from './CardSearchBox';
 import { ImportPanel } from './DecksPage';
@@ -26,6 +26,8 @@ export function CollectionPage() {
   const snap = useSnapshot();
   /** snapshot price of one copy in the finish you own */
   const each = (o: OwnedCard) => snap?.cards[o.cardId]?.v[o.variant]?.[0];
+  // the finishes it's sold in (TCGplayer's listings, else the card data), so holo and reverse holo get their own rows
+  const finishes = useCallback((r: IndexRow, c?: TcgCard) => finishesOf(c, snap?.cards[r.i]), [snap]);
   const value = owned.reduce((n, o) => n + (each(o) ?? 0) * o.qty, 0);
   const groups = useMemo(() => {
     if (!tcg) return [];
@@ -102,8 +104,13 @@ export function CollectionPage() {
           <CardSearchBox
             tcg={tcg}
             prints
-            placeholder="Add a card you own (pick the exact print)…"
-            onPick={(r) => setQty(r.i, 'normal', (owned.find((o) => o.id === `${r.i}|normal`)?.qty ?? 0) + 1)}
+            placeholder="Add a card you own (pick the exact print and finish)…"
+            finishes={finishes}
+            note={(r, f) => {
+              const n = owned.find((o) => o.id === `${r.i}|${f ?? 'normal'}`)?.qty;
+              return n ? `you have ${n}` : undefined;
+            }}
+            onPick={(r, f = 'normal') => setQty(r.i, f, (owned.find((o) => o.id === `${r.i}|${f}`)?.qty ?? 0) + 1)}
           />
           <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter your cards…" className={input} aria-label="Filter your cards" />
         </div>
