@@ -91,6 +91,26 @@ describe('gist sync', () => {
     expect(gistText).not.toContain('secret-token');
   });
 
+  it('tells GitHub asking to slow down apart from a token without gist access', async () => {
+    const { syncNow, RateLimitError } = await import('./sync');
+    const reply = (status: number, body: string, headers: Record<string, string> = {}) => vi.fn(async () => new Response(body, { status, headers }));
+    const config = { token: 't', gistId: 'g1' };
+
+    vi.stubGlobal('fetch', reply(403, '{"message":"You have exceeded a secondary rate limit."}'));
+    const secondary = await syncNow(config).catch((e) => e);
+    expect(secondary).toBeInstanceOf(RateLimitError);
+    expect(secondary.retryAt).toBeGreaterThan(Date.now() + 60_000);
+
+    vi.stubGlobal('fetch', reply(403, '{}', { 'retry-after': '90' }));
+    const after = await syncNow(config).catch((e) => e);
+    expect(after.retryAt).toBeGreaterThan(Date.now() + 85_000);
+
+    vi.stubGlobal('fetch', reply(403, '{"message":"Resource not accessible by personal access token"}'));
+    const denied = await syncNow(config).catch((e) => e);
+    expect(denied).not.toBeInstanceOf(RateLimitError);
+    expect(denied.message).toMatch(/Gists read and write permission/);
+  });
+
   it('skips the push when nothing changed', async () => {
     const device = new MemoryStorage();
     on(device);

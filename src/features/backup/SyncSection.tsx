@@ -46,15 +46,20 @@ export function SyncSection() {
       {config ? (
         <>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            On. Teams, quiz progress, and settings sync through a private gist on your GitHub account: a few seconds after each change,
-            and whenever the app comes back on screen. Deleted teams stay deleted everywhere.
+            On. Teams, decks, your card collection, quiz progress and settings sync through a private gist on your GitHub account: a few
+            seconds after a change (every 30 seconds at most while you keep editing), and whenever the app comes back on screen. Deleted
+            teams stay deleted everywhere.
           </p>
           <div className="flex flex-wrap items-center gap-3 text-sm">
-            <button className={button} onClick={sync} disabled={status === 'syncing'}>
+            <button className={button} onClick={sync} disabled={status === 'syncing' || status === 'waiting'}>
               {status === 'syncing' ? 'Syncing…' : 'Sync now'}
             </button>
             <span className="text-slate-500">
-              {status === 'error' ? <span className="text-red-600">{error}</span> : config.lastSync ? `Last synced ${ago(config.lastSync)}` : 'Not synced yet'}
+              {status === 'error' ? (
+                <span className="text-red-600">{error}</span>
+              ) : status === 'waiting' ? (
+                <span className="text-amber-700 dark:text-amber-400">{error}</span>
+              ) : config.lastSync ? `Last synced ${ago(config.lastSync)}` : 'Not synced yet'}
             </span>
           </div>
           {lastChanges.length > 0 && <p className="text-xs text-slate-500">From your other devices: {lastChanges.join('; ')}.</p>}

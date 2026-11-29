@@ -104,11 +104,13 @@ function DraftNotice() {
 function SyncStatus({ dot }: { dot?: boolean }) {
   const sync = useSyncStore((s) => s.status);
   if (sync === 'off') return null;
-  const label = sync === 'syncing' ? 'Syncing…' : sync === 'error' ? 'Sync error' : 'Synced ✓';
+  const label = sync === 'syncing' ? 'Syncing…' : sync === 'error' ? 'Sync error' : sync === 'waiting' ? 'Sync paused for a minute' : 'Synced ✓';
   if (dot) {
     return (
       <Link to="/backup" title={label} aria-label={label} className="flex h-6 w-6 items-center justify-center">
-        <span className={`h-2.5 w-2.5 rounded-full ${sync === 'error' ? 'bg-red-500' : sync === 'syncing' ? 'animate-pulse bg-amber-400' : 'bg-green-500'}`} />
+        <span
+          className={`h-2.5 w-2.5 rounded-full ${sync === 'error' ? 'bg-red-500' : sync === 'syncing' ? 'animate-pulse bg-amber-400' : sync === 'waiting' ? 'bg-amber-400' : 'bg-green-500'}`}
+        />
       </Link>
     );
   }

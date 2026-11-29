@@ -30,6 +30,29 @@ export function saveConfig(config: SyncConfig | undefined) {
   else localStorage.removeItem(CONFIG_KEY);
 }
 
+/** GitHub asked the app to slow down (it limits how often gists are written); try again after `retryAt` */
+export class RateLimitError extends Error {
+  retryAt: number;
+  constructor(retryAt: number) {
+    const at = new Date(retryAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    super(`GitHub asked the app to slow down after a lot of changes in a row. Your data is safe here; it syncs again around ${at}.`);
+    this.retryAt = retryAt;
+  }
+}
+
+/** A 403 or 429 can mean "no permission" or "too many requests"; GitHub's headers and message tell them apart */
+async function rateLimit(res: Response): Promise<RateLimitError | undefined> {
+  const text = await res.text().catch(() => '');
+  const after = Number(res.headers.get('retry-after'));
+  const remaining = res.headers.get('x-ratelimit-remaining');
+  const reset = Number(res.headers.get('x-ratelimit-reset'));
+  if (after > 0) return new RateLimitError(Date.now() + after * 1000);
+  if (remaining === '0' && reset > 0) return new RateLimitError(reset * 1000);
+  // secondary limits say so only in the message; GitHub asks for at least a minute's wait
+  if (res.status === 429 || /rate limit/i.test(text)) return new RateLimitError(Date.now() + 2 * 60_000);
+  return undefined;
+}
+
 async function github<T>(token: string, path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`${API}${path}`, {
     ...init,
@@ -41,6 +64,10 @@ async function github<T>(token: string, path: string, init: RequestInit = {}): P
     },
   });
   if (res.status === 401) throw new Error('GitHub rejected the token. It may have expired or been revoked.');
+  if (res.status === 403 || res.status === 429) {
+    const limited = await rateLimit(res);
+    if (limited) throw limited;
+  }
   if (res.status === 403 || res.status === 404) throw new Error("The token can't reach your gists. It needs the Gists read and write permission.");
   if (!res.ok) throw new Error(`GitHub error ${res.status}`);
   return res.json() as Promise<T>;
