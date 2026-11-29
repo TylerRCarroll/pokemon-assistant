@@ -104,7 +104,8 @@ export function CollectionPage() {
           <CardSearchBox
             tcg={tcg}
             prints
-            placeholder="Add a card you own (pick the exact print and finish)…"
+            setPicker
+            placeholder="Add a card: name, or set code and number (ASC 16)…"
             finishes={finishes}
             note={(r, f) => {
               const n = owned.find((o) => o.id === `${r.i}|${f ?? 'normal'}`)?.qty;

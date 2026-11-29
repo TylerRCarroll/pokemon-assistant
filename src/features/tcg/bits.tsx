@@ -1,7 +1,8 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Tooltip } from '../../components/Tooltip';
-import { cardImage, illegalReason, isPresumed, legalIn } from '../../tcg/cards';
+import { input } from '../../components/ui';
+import { cardImage, illegalReason, isPresumed, legalIn, SETS } from '../../tcg/cards';
 import { FORMATS, type FormatId } from '../../tcg/formats';
 import { RULE_TERMS } from '../../tcg/rules';
 import type { EnergyType, IndexRow } from '../../tcg/types';
@@ -188,5 +189,30 @@ export function Segmented<T extends string>({
         </button>
       ))}
     </div>
+  );
+}
+
+const SERIES = (() => {
+  const groups = new Map<string, typeof SETS>();
+  for (const s of SETS) groups.set(s.seriesName, [...(groups.get(s.seriesName) ?? []), s]);
+  return [...groups];
+})();
+
+/** Pick a set (expansion), grouped by series, newest first */
+export function SetSelect({ value, onChange, className = '' }: { value: string; onChange: (set: string) => void; className?: string }) {
+  return (
+    <select value={value} onChange={(e) => onChange(e.target.value)} className={`${input} ${className}`} aria-label="Set">
+      <option value="">Any set</option>
+      {SERIES.map(([name, sets]) => (
+        <optgroup key={name} label={name}>
+          {sets.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+              {s.code ? ` (${s.code})` : ''}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </select>
   );
 }

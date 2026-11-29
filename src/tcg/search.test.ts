@@ -33,6 +33,45 @@ const row = (i: string, n: string, f: number, extra: Partial<IndexRow> = {}): In
   ...extra,
 });
 
+describe('searching by set code and number', () => {
+  const sets: TcgSet[] = [
+    { ...set('asc', '2026-01-01'), code: 'ASC' },
+    { ...set('crz', '2023-01-01'), code: 'CRZ' },
+    { ...set('crzgg', '2023-01-01'), code: 'CRZ:GG' },
+    { ...set('pal', '2022-01-01'), code: 'PAL' },
+  ];
+  const rows = [
+    row('asc-016', 'Pikachu', 0),
+    row('asc-057', 'Pikachu ex', 0),
+    row('crz-160', 'Pikachu', 0),
+    row('crzgg-GG30', 'Pikachu', 0),
+    row('pal-188', 'Pal Pad', 0, { c: 'T' }),
+    row('asc-188', 'Ultra Ball', 0, { c: 'T' }),
+    row('pbl-057', 'Maschiff', 0),
+  ];
+  const ids = (q: string, unique = false) => searchCards(rows, sets, { q, unique }).map((r) => r.i);
+  it('narrows a name to a set by its code', () => {
+    expect(ids('pikachu asc')).toEqual(['asc-016', 'asc-057']);
+  });
+  it('finds a print by code and number, with or without leading zeros or the set size', () => {
+    expect(ids('ASC 16')).toEqual(['asc-016']);
+    expect(ids('asc 016')).toEqual(['asc-016']);
+    expect(ids('ASC 16/217')).toEqual(['asc-016']);
+    expect(ids('ASC 57')).toEqual(['asc-057']); // not Maschiff 057: "asc" inside a name isn't the code
+  });
+  it('treats a base code as covering its subsets, and gallery numbers loosely', () => {
+    expect(ids('pikachu crz')).toEqual(['crz-160', 'crzgg-GG30']);
+    expect(ids('gg30')).toEqual(['crzgg-GG30']);
+  });
+  it('still matches a word that happens to be a set code as part of the name', () => {
+    expect(ids('pal pad')).toEqual(['pal-188']);
+  });
+  it('shows every print once a code or number is given, even in one-per-name mode', () => {
+    expect(ids('pikachu', true)).toHaveLength(2);
+    expect(ids('pikachu crz', true)).toEqual(['crz-160', 'crzgg-GG30']);
+  });
+});
+
 describe('legalIn', () => {
   const both = FLAG_STANDARD | FLAG_EXPANDED;
   it('uses the build-time flags for Standard and Expanded', () => {

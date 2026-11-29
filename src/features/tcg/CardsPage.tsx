@@ -6,7 +6,7 @@ import { getSet, kindLabel, loadIndex, SETS } from '../../tcg/cards';
 import { FORMATS, type FormatId } from '../../tcg/formats';
 import { searchCards } from '../../tcg/search';
 import { ENERGY_TYPES, type EnergyType, type IndexRow } from '../../tcg/types';
-import { CardImage, LegalityChips, Segmented } from './bits';
+import { CardImage, LegalityChips, Segmented, SetSelect } from './bits';
 
 const PAGE = 60;
 type Category = '' | IndexRow['c'];
@@ -62,12 +62,6 @@ export function CardsPage() {
     [rows, q, format, category, type, sub, set, unique],
   );
 
-  const series = useMemo(() => {
-    const groups = new Map<string, typeof SETS>();
-    for (const s of SETS) groups.set(s.seriesName, [...(groups.get(s.seriesName) ?? []), s]);
-    return [...groups];
-  }, []);
-
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -75,8 +69,8 @@ export function CardsPage() {
         <input
           value={q}
           onChange={(e) => update({ q: e.target.value })}
-          placeholder="Search by name…"
-          aria-label="Search cards by name"
+          placeholder="Search by name, or set code and number (ASC 16)…"
+          aria-label="Search cards by name, set code or number"
           className={`${input} min-w-0 flex-1 sm:max-w-xs`}
         />
         <select value={format} onChange={(e) => update({ format: e.target.value })} className={input} aria-label="Format">
@@ -120,19 +114,7 @@ export function CardsPage() {
             ))}
           </select>
         )}
-        <select value={set} onChange={(e) => update({ set: e.target.value })} className={`${input} max-w-[14rem]`} aria-label="Set">
-          <option value="">Any set</option>
-          {series.map(([name, sets]) => (
-            <optgroup key={name} label={name}>
-              {sets.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                  {s.code ? ` (${s.code})` : ''}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+        <SetSelect value={set} onChange={(v) => update({ set: v })} className="max-w-[14rem]" />
         {!set && (
           <label className="flex items-center gap-1 text-sm text-slate-600 dark:text-slate-400">
             <input type="checkbox" checked={!unique} onChange={(e) => update({ all: e.target.checked ? '1' : '' })} />
