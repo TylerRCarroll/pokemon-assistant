@@ -215,8 +215,11 @@ describe('effects', () => {
     const s = scene({ me: { active: 'pika', hand: ['research', 'L', 'L'] }, them: { active: 'mach' } });
     apply(s, db, { type: 'trainer', card: handUid(s, 0, 'research') });
     expect(s.players[0].hand.length).toBe(7);
-    expect(s.players[0].discard.length).toBe(3);
+    // the hand is discarded; Professor's Research itself stays in play until the turn ends
+    expect(s.players[0].discard.length).toBe(2);
     expect(s.flags.supporter).toBe(true);
+    apply(s, db, { type: 'end' });
+    expect(s.players[0].discard.length).toBe(3);
   });
 
   it('Nest Ball asks which Basic to bench, and copies are offered once', () => {

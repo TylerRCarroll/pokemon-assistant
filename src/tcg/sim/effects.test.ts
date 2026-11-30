@@ -8,7 +8,7 @@ import { apply, legalActions, retreatCost } from './game';
 import { maxHp } from './mods';
 import { missing } from './coverage';
 import { ACTIVE } from './types';
-import type { Action, GameState, Player } from './types';
+import type { GameState, Player } from './types';
 
 const dir = 'data-src/tcg/cards/';
 const all = readdirSync(dir).flatMap((f) => JSON.parse(readFileSync(dir + f, 'utf8')) as TcgCard[]);
@@ -154,18 +154,50 @@ describe('passives', () => {
     apply(s, db, { type: 'end' });
     expect(s.players[0].active!.energy.length).toBe(0);
   });
+
+  it('end-of-turn effects happen when the turn ends by attacking too', () => {
+    const s = scene({ active: 'Dunsparce', hand: ['Ignition Energy', 'Dudunsparce'] }, { active: 'Teal Mask Ogerpon ex' });
+    apply(s, db, { type: 'evolve', card: inHand(s, 0, 'Dudunsparce'), spot: ACTIVE });
+    apply(s, db, { type: 'attach', card: inHand(s, 0, 'Ignition Energy'), spot: ACTIVE });
+    attackNamed(s, 'Land Crush');
+    expect(s.current).toBe(1);
+    expect(s.players[0].active!.energy.length).toBe(0);
+    expect(s.players[0].discard.map((u) => name(s, u))).toContain('Ignition Energy');
+  });
 });
 
 describe('abilities', () => {
-  it('Meowth ex finds a Supporter only the turn it is benched', () => {
+  it('Meowth ex offers its Ability right as it is benched, and only then', () => {
     const s = scene({ active: 'Pikachu ex', hand: ['Meowth ex'], deck: ['Iono', 'Basic Fire Energy'] }, { active: 'Squirtle' });
     apply(s, db, { type: 'bench', card: inHand(s, 0, 'Meowth ex') });
-    const use = legalActions(s, db).find((a) => a.type === 'ability') as Extract<Action, { type: 'ability' }>;
-    expect(use).toBeDefined();
-    apply(s, db, use);
+    const q = s.pending as Extract<GameState['pending'], { kind: 'choose' }>;
+    expect(q.title).toBe('Use Last-Ditch Catch?');
+    answer(s, [0]);
     answer(s, pickByName(s, 'Iono'));
     expect(s.players[0].hand.map((u) => name(s, u))).toEqual(['Iono']);
     expect(legalActions(s, db).some((a) => a.type === 'ability')).toBe(false);
+    // saying no means it's gone for this Meowth ex
+    const t = scene({ active: 'Pikachu ex', hand: ['Meowth ex'], deck: ['Iono'] }, { active: 'Squirtle' });
+    apply(t, db, { type: 'bench', card: inHand(t, 0, 'Meowth ex') });
+    answer(t, [1]);
+    expect(t.pending).toBeUndefined();
+    expect(legalActions(t, db).some((a) => a.type === 'ability')).toBe(false);
+  });
+
+  it('Handheld Fan lets its owner choose the Energy and where it goes', () => {
+    // the Energy goes from the Attacking Pokémon to one of the attacker's own Benched Pokémon
+    const s = scene(
+      { active: 'Mega Kangaskhan ex', bench: ['Squirtle', 'Bulbasaur'], energy: ['Basic Fire Energy', 'Basic Water Energy', 'Basic Fire Energy'] },
+      { active: 'Teal Mask Ogerpon ex', tool: 'Handheld Fan' },
+    );
+    attackNamed(s, 'Rapid-Fire Combo');
+    // the Fan's owner (player 1) chooses, before the turn passes
+    expect(s.pending?.player).toBe(1);
+    answer(s, pickByName(s, 'Basic Water Energy'));
+    answer(s, [1]);
+    expect(s.players[0].bench[1].energy.map((u) => name(s, u))).toEqual(['Basic Water Energy']);
+    expect(s.players[0].active!.energy.length).toBe(2);
+    expect(s.current).toBe(1);
   });
 });
 

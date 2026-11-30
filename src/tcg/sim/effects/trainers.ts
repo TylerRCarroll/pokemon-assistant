@@ -40,6 +40,7 @@ import {
 import { register, type Ctx, type Step, type TrainerEffect } from './registry';
 import { draw, log } from '../zones';
 import { benchRoom as room, targetAt } from '../mods';
+import { played } from '../triggers';
 
 const trainer = (name: string, steps: Step[], canPlay?: TrainerEffect['canPlay']) => register(name, { trainer: { steps, canPlay } });
 const pokemon = (c: SimCard) => c.category === 'Pokemon';
@@ -247,6 +248,7 @@ trainer('Rare Candy', [
     t.slot.since = ctx.s.turn;
     t.slot.evolved = ctx.s.turn;
     log(ctx.s, `Evolved ${from} into ${card(ctx, uid).name}.`, ctx.f.player);
+    played(ctx.s, ctx.db, ctx.f.player, t.spot, 'evolved');
   }),
 ], (s, db, p) => s.turn > 2 && inPlay(s, p).some((x) => candyTargets(s, db, p, x.slot).length > 0));
 

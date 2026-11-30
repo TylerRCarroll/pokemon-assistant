@@ -46,6 +46,8 @@ const router = createBrowserRouter([
           { path: 'collection', lazy: () => tcg().then((m) => ({ Component: m.CollectionPage })) },
           { path: 'prices', lazy: () => tcg().then((m) => ({ Component: m.PricesPage })) },
           { path: 'meta/:format?/:arch?', lazy: () => tcg().then((m) => ({ Component: m.MetaPage })) },
+          // the game simulator loads with this page, not the rest of the TCG section
+          { path: 'play', lazy: () => import('./features/tcg/play/PlayPage').then((m) => ({ Component: m.PlayPage })) },
         ],
       },
       { path: 'backup', element: <BackupPage /> },

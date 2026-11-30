@@ -47,8 +47,8 @@ register('Neo Upper Energy', {
 register('Prism Energy', {
   passive: { provides: (q, t, e) => (e === q.src.uid ? (isBasicPokemon(pokemonOf(q.s, q.db, t.slot)) ? ['Any'] : ['Colorless']) : undefined) },
 });
-register('Mist Energy', { passive: { noEffects: (q, t) => onIt(q, t) } });
-register('Rocky Fighting Energy', { passive: { noEffects: (q, t) => onIt(q, t) && !!pokemonOf(q.s, q.db, t.slot).types?.includes('Fighting') } });
+register('Mist Energy', { passive: { noEffects: (q, t, by) => by === 'attack' && onIt(q, t) } });
+register('Rocky Fighting Energy', { passive: { noEffects: (q, t, by) => by === 'attack' && onIt(q, t) && !!pokemonOf(q.s, q.db, t.slot).types?.includes('Fighting') } });
 register('Growing Grass Energy', { passive: { hp: (q, t) => (onIt(q, t) && pokemonOf(q.s, q.db, t.slot).types?.includes('Grass') ? 20 : 0) } });
 register('Double Turbo Energy', { passive: { dealt: (q, a, d) => (onIt(q, a) && d.owner !== a.owner ? -20 : 0) } });
 register('Legacy Energy', {

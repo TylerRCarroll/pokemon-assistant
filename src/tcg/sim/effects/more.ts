@@ -43,7 +43,8 @@ import {
   when,
   yes,
 } from './ops';
-import { register, type Ctx, type Q, type Step, type Target } from './registry';
+import { programName, register, type Ctx, type Q, type Step, type Target } from './registry';
+import { enqueue } from '../triggers';
 
 const trainer = (name: string, steps: Step[], canPlay?: (s: GameState, db: Db, p: Player) => boolean) => register(name, { trainer: { steps, canPlay } });
 const pokemon = (c: SimCard) => c.category === 'Pokemon';
@@ -257,11 +258,25 @@ register("Cynthia's Power Weight", { passive: { hp: (q, t) => (onIt(q, t) && pok
 register('Handheld Fan', {
   passive: {
     damaged: (q, d, a) => {
-      if (!onIt(q, d) || d.spot !== ACTIVE || !a.slot.energy.length) return;
-      const bench = q.s.players[a.owner].bench;
-      if (!bench.length) return;
-      bench[0].energy.push(a.slot.energy.pop()!);
+      if (!onIt(q, d) || d.spot !== ACTIVE || !a.slot.energy.length || !q.s.players[a.owner].bench.length) return;
+      enqueue(q.s, { program: programName('trigger', 'Handheld Fan', 'move'), pc: 0, player: d.owner, source: q.src.uid, vars: {} });
     },
+  },
+  triggers: {
+    // the Attacking Pokémon is the opponent's Active Pokémon
+    move: [
+      chooseCards('e', (ctx) => opp(ctx).active?.energy ?? [], { title: 'Handheld Fan: move an Energy from the Attacking Pokémon', min: 1 }),
+      chooseSpots('to', 'opp', { title: 'to which of their Benched Pokémon', filter: (_c, t) => t.spot !== ACTIVE }),
+      act((ctx) => {
+        const [e] = picked(ctx, 'e');
+        const to = targetAt(ctx.s, foe(ctx), picked(ctx, 'to')[0] ?? -9);
+        const from = opp(ctx).active;
+        if (e === undefined || !to || !from || !from.energy.includes(e)) return;
+        from.energy.splice(from.energy.indexOf(e), 1);
+        to.slot.energy.push(e);
+        log(ctx.s, `Handheld Fan moved ${card(ctx, e).name} to ${pokemonOf(ctx.s, ctx.db, to.slot).name}.`, ctx.f.player);
+      }),
+    ],
   },
 });
 register('Voltaic Lightning Energy', {
@@ -287,7 +302,7 @@ register('Metang', {
   abilities: {
     'Metal Maker': {
       steps: [
-        chooseCards('e', (ctx) => deckOf(ctx).slice(0, 4).filter((u) => basicEnergy('Metal')(card(ctx, u))), { title: 'Attach any Basic Metal Energy (to your Active Pokémon first; move them later with your choices)', max: 4, seen: (ctx) => deckOf(ctx).slice(0, 4) }),
+        chooseCards('e', (ctx) => deckOf(ctx).slice(0, 4).filter((u) => basicEnergy('Metal')(card(ctx, u))), { title: 'Choose the Basic Metal Energy to attach', max: 4, seen: (ctx) => deckOf(ctx).slice(0, 4) }),
         ...[0, 1, 2, 3].map((i) =>
           when(
             (ctx) => picked(ctx, 'e').length > i,
@@ -331,16 +346,16 @@ register('Thwackey', {
     },
   },
 });
-// Hide 'n' Sneak: no effects of the opponent's attacks (their Abilities' effects aren't separated out yet)
+// Hide 'n' Sneak: no effects of the opponent's attacks or Abilities
 for (const p of ['Poltchageist', 'Banette', 'Shuppet', 'Sinistcha', 'Dhelmise']) register(p, { passive: { noEffects: (q, t) => onIt(q, t) } });
 register("Team Rocket's Articuno", {
-  passive: { noEffects: (q, t) => t.owner === q.src.owner && t.slot.stack.length === 1 && rocket(pokemonOf(q.s, q.db, t.slot)) },
+  passive: { noEffects: (q, t, by) => by === 'attack' && t.owner === q.src.owner && t.slot.stack.length === 1 && rocket(pokemonOf(q.s, q.db, t.slot)) },
   attacks: { 'Dark Frost': [damage((ctx) => 60 + (selfEnergy(ctx).some((u) => card(ctx, u).name === "Team Rocket's Energy") ? 60 : 0))] },
 });
 register('Rabsca', {
   passive: {
     prevent: (q, d, a) => d.owner === q.src.owner && a.owner !== d.owner && d.spot !== ACTIVE,
-    noEffects: (q, t) => t.owner === q.src.owner && t.spot !== ACTIVE,
+    noEffects: (q, t, by) => by === 'attack' && t.owner === q.src.owner && t.spot !== ACTIVE,
   },
 });
 register('Annihilape', { passive: { survive: (q, t) => onIt(q, t) && flip(q.s) } });

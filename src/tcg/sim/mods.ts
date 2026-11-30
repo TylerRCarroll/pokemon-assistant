@@ -115,6 +115,6 @@ export function noConditions(s: GameState, db: Db, t: Target): boolean {
   return sources(s, db).some((src) => src.passive.noConditions?.({ s, db, src }, t));
 }
 
-export function noEffects(s: GameState, db: Db, t: Target): boolean {
-  return sources(s, db).some((src) => src.passive.noEffects?.({ s, db, src }, t));
+export function noEffects(s: GameState, db: Db, t: Target, by: 'attack' | 'ability' = 'attack'): boolean {
+  return sources(s, db).some((src) => src.passive.noEffects?.({ s, db, src }, t, by));
 }

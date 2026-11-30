@@ -139,6 +139,8 @@ export interface TurnFlags {
   stadium: boolean;
   /** "Once during your turn" abilities already used: `${uid}:${index}`, and `name:${ability}` for "can't use more than 1" */
   used: string[];
+  /** the Supporter played this turn: it stays in play until the turn ends, then goes to the discard pile */
+  supporterCard?: Uid;
   /** names of Supporters played this turn */
   supporters?: string[];
   /** the Active Pokémon may attack once more (Festival Lead) */
@@ -157,6 +159,8 @@ export interface GameState {
   stadium?: { uid: Uid; owner: Player };
   pending?: Prompt;
   lasting: Lasting[];
+  /** triggered effects waiting to run once the current action is done (see triggers.ts) */
+  queue?: Frame[];
   /** what happens once no one is being asked anything: the end-of-turn checkup, then the next turn */
   next?: 'checkup' | 'turn';
   winner?: Player | 'draw';

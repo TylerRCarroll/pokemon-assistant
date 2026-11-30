@@ -403,6 +403,8 @@ export function putCounters(ctx: Ctx, target: Player, spot: Spot, counters: numb
   const t = targetAt(s, target, spot);
   if (!t || counters <= 0) return 0;
   if (sources(s, db).some((src) => src.passive.noCounters?.({ s, db, src }, t, ctx.f.player))) return 0;
+  // counters put by an effect are an effect: things that block the opponent's effects block them
+  if (target !== ctx.f.player && noEffects(s, db, t, ctx.f.program.startsWith('ability|') ? 'ability' : 'attack')) return 0;
   if (target !== ctx.f.player && s.lasting.some((l) => l.kind === 'protect' && l.player === target && l.target === t.slot.stack[0])) return 0;
   t.slot.damage += counters * 10;
   return counters;

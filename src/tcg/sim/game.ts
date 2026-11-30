@@ -7,8 +7,9 @@ import './effects/extras';
 import './effects/more';
 import { cardOf, isBasicPokemon, pays, pokemonOf, retreatEnergy, top } from './cards';
 import { abilityOff, benchMax, benchRoom, costOf, maxHp, noConditions, providesOf, retreatCostOf, sources, targetAt, unitsOf } from './mods';
-import { effectsOf, programName, type AbilityEffect, type Step } from './effects/registry';
-import { answered, printedDamage } from './effects/ops';
+import { effectsOf, programName, register, type AbilityEffect, type Step } from './effects/registry';
+import { answered, chooseOption, may, picked, printedDamage, when, yes } from './effects/ops';
+import { enqueue, played } from './triggers';
 import { compileAttack } from './effects/compile';
 import { flip, shuffle } from './rng';
 import {
@@ -189,7 +190,7 @@ export function legalActions(s: GameState, db: Db): Action[] {
   for (const { slot, spot } of inPlay(s, me)) {
     const abilities = effectsOf(pokemonOf(s, db, slot).name)?.abilities ?? {};
     (pokemonOf(s, db, slot).abilities ?? []).forEach((a, index) => {
-      if (canUseAbility(s, db, spot, index, abilities[a.name])) out.push({ type: 'ability', spot, index });
+      if (!abilities[a.name]?.when && canUseAbility(s, db, spot, index, abilities[a.name])) out.push({ type: 'ability', spot, index });
     });
   }
   if (p.active && !s.flags.retreated && p.bench.length && canRetreat(s, me)) {
@@ -304,7 +305,8 @@ export function apply(s: GameState, db: Db, a: Action): void {
       slot.since = s.turn;
       slot.evolved = s.turn;
       log(s, `Evolved ${from} into ${nameOf(s, db, a.card)}.`, me);
-      return;
+      played(s, db, me, a.spot, 'evolved');
+      return advance(s, db);
     }
     case 'attach': {
       const slot = slotAt(s, me, a.spot);
@@ -341,6 +343,7 @@ function benched(s: GameState, db: Db, player: Player, index: number): void {
   slot.played = s.turn;
   const t = { slot, owner: player, spot: index };
   for (const src of sources(s, db)) src.passive.benched?.({ s, db, src }, t);
+  played(s, db, player, index, 'benched');
   knockouts(s, db);
   advance(s, db);
 }
@@ -362,14 +365,31 @@ function setup(s: GameState, db: Db, a: Extract<Action, { type: 'setup' }>): voi
     ps.prizes = ps.deck.splice(0, 6);
     for (const x of ps.active ? [ps.active, ...ps.bench] : ps.bench) x.since = 0;
   }
-  for (const pl of [0, 1] as Player[]) {
-    const extra = s.players[other(pl)].mulligans;
-    if (extra) log(s, `Drew ${draw(s, pl, extra)} extra for the opponent's mulligans.`, pl);
+  // each player may draw a card for each of the opponent's mulligans: asked once play starts
+  for (const pl of [s.first, other(s.first)]) {
+    const extra = Math.min(s.players[other(pl)].mulligans, s.players[pl].deck.length);
+    if (extra) enqueue(s, { program: programName('trigger', RULES, 'mulligan'), pc: 0, player: pl, source: -1, vars: { extra } });
   }
   s.phase = 'play';
   s.turn = 1;
   startTurn(s, db, s.first);
+  advance(s, db);
 }
+
+/** Programs for rules that ask a question, run like card effects */
+const RULES = '(rules)';
+register(RULES, {
+  triggers: {
+    mulligan: [
+      chooseOption('n', "Draw extra cards for your opponent's mulligans?", ['Draw none', 'Draw 1', 'Draw 2', 'Draw 3', 'Draw 4', 'Draw 5', 'Draw 6', 'Draw 7', 'Draw 8'], (ctx, i) => i <= (ctx.f.vars.extra as number)),
+      (ctx) => {
+        const n = picked(ctx, 'n')[0] ?? 0;
+        if (n) log(ctx.s, `Drew ${draw(ctx.s, ctx.f.player, n)} extra for the opponent's mulligans.`, ctx.f.player);
+        return 'next';
+      },
+    ],
+  },
+});
 
 function startTurn(s: GameState, db: Db, player: Player): void {
   s.current = player;
@@ -377,10 +397,12 @@ function startTurn(s: GameState, db: Db, player: Player): void {
   s.lasting = s.lasting.filter((l) => l.until >= s.turn);
   if (s.turn > TURN_LIMIT) return over(s, 'draw', 'The game ran too long.');
   if (!draw(s, player, 1)) return over(s, other(player), 'Their opponent had no cards left to draw.');
+  log(s, 'Drew a card.', player);
   void db;
 }
 
 function over(s: GameState, winner: Player | 'draw', reason: string): void {
+  discardSupporter(s);
   s.phase = 'over';
   s.winner = winner;
   s.reason = reason;
@@ -388,8 +410,14 @@ function over(s: GameState, winner: Player | 'draw', reason: string): void {
   log(s, reason);
 }
 
+/** The turn's Supporter leaves play */
+function discardSupporter(s: GameState): void {
+  if (s.flags.supporterCard === undefined) return;
+  s.players[s.current].discard.push(s.flags.supporterCard);
+  s.flags.supporterCard = undefined;
+}
+
 function endTurn(s: GameState, db: Db): void {
-  for (const src of sources(s, db)) if (src.owner === s.current) src.passive.endTurn?.({ s, db, src });
   s.next = 'checkup';
   advance(s, db);
 }
@@ -397,7 +425,17 @@ function endTurn(s: GameState, db: Db): void {
 /** Move the game along until someone has to act: checkup, knockouts, the next turn */
 function advance(s: GameState, db: Db): void {
   while (s.phase === 'play' && !s.pending) {
+    // triggered effects first, before the turn moves on
+    if (s.queue?.length) {
+      const [f, ...rest] = s.queue;
+      s.queue = rest.length ? rest : undefined;
+      run(s, db, f);
+      continue;
+    }
     if (s.next === 'checkup') {
+      // the turn is over however it ended (attacking, or choosing to): its Supporter leaves play, end-of-turn effects
+      discardSupporter(s);
+      for (const src of sources(s, db)) if (src.owner === s.current) src.passive.endTurn?.({ s, db, src });
       s.next = 'turn';
       checkup(s, db);
       knockouts(s, db);
@@ -517,6 +555,7 @@ function playTrainer(s: GameState, db: Db, uid: Uid, spot?: Spot): void {
     if (s.stadium) s.players[s.stadium.owner].discard.push(s.stadium.uid);
     s.stadium = { uid, owner: me };
   } else if (c.trainerType === 'Tool') slotAt(s, me, spot!)!.tool = uid;
+  else if (c.trainerType === 'Supporter') s.flags.supporterCard = uid;
   else p.discard.push(uid);
   const steps = effectsOf(c.name)?.trainer?.steps;
   if (steps?.length) run(s, db, { program: programName('trainer', c.name), pc: 0, player: me, source: uid, spot, vars: { after: 'trainer' } });
@@ -607,7 +646,16 @@ function stepsOf(s: GameState, db: Db, f: Frame): Step[] {
   const [kind, name, key] = f.program.split('|');
   const effects = effectsOf(name);
   if (kind === 'trainer') return effects?.trainer?.steps ?? [];
-  if (kind === 'ability') return effects?.abilities?.[key]?.steps ?? [];
+  if (kind === 'ability') {
+    const steps = effects?.abilities?.[key]?.steps ?? [];
+    if (!f.vars.ask) return steps;
+    // a "when you play this Pokémon" Ability: ask first
+    const cacheKey = `ask|${name}|${key}`;
+    let asked = compiled.get(cacheKey);
+    if (!asked) compiled.set(cacheKey, (asked = [may('use', `Use ${key}?`), when((ctx) => yes(ctx, 'use'), ...steps)]));
+    return asked;
+  }
+  if (kind === 'trigger') return effects?.triggers?.[key] ?? [];
   if (kind === 'attach') return effects?.attach ?? [];
   if (kind === 'stadium') return effects?.stadium?.steps ?? [];
   const written = effects?.attacks?.[key];

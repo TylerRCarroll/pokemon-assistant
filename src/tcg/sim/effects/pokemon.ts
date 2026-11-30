@@ -1,7 +1,7 @@
 // Pokémon Abilities and attacks written by hand, most-played first. Attacks whose text the compiler understands
 // (compile.ts) don't need to be here.
 import { isBasicPokemon, pokemonOf } from '../cards';
-import { benchRoom, targetAt } from '../mods';
+import { benchRoom, noEffects, targetAt } from '../mods';
 import { inPlay, log, slotAt, switchActive } from '../zones';
 import { ACTIVE } from '../types';
 import type { Db, GameState, Player, Spot } from '../types';
@@ -50,15 +50,13 @@ const ability = (pokemon: string, name: string, effect: AbilityEffect) => regist
 const attack = (pokemon: string, name: string, steps: Step[]) => register(pokemon, { attacks: { [name]: steps } });
 
 /** The Ability's Pokémon was played from the hand onto the Bench this turn */
-const justBenched = (s: GameState, _db: Db, p: Player, spot: Spot) => slotAt(s, p, spot)?.played === s.turn;
-const justEvolved = (s: GameState, _db: Db, p: Player, spot: Spot) => slotAt(s, p, spot)?.evolved === s.turn;
 const isActive = (_s: GameState, _db: Db, _p: Player, spot: Spot) => spot === ACTIVE;
 const deckHas = (s: GameState, _db: Db, p: Player) => s.players[p].deck.length > 0;
 
 // ---- Abilities --------------------------------------------------------------------------------------------------
 
 ability('Fezandipiti ex', 'Flip the Script', { oncePerName: true, steps: [drawCards(3)], canUse: (s, _db, p) => s.players[p].lastKo === s.turn - 1 });
-ability('Meowth ex', 'Last-Ditch Catch', { oncePerName: true, steps: search('s', 'Choose a Supporter', (c) => c.trainerType === 'Supporter', 1, 'hand'), canUse: justBenched });
+ability('Meowth ex', 'Last-Ditch Catch', { when: 'benched', oncePerName: true, steps: search('s', 'Choose a Supporter', (c) => c.trainerType === 'Supporter', 1, 'hand') });
 ability('Mega Kangaskhan ex', 'Run Errand', { oncePerName: true, steps: [drawCards(2)], canUse: isActive });
 ability('Dudunsparce', 'Run Away Draw', {
   steps: [
@@ -81,7 +79,7 @@ ability('Dudunsparce', 'Run Away Draw', {
 ability('Munkidori', 'Adrena-Brain', {
   steps: [
     chooseSpots('from', 'me', { title: 'Move damage counters from', filter: (_ctx, t) => t.slot.damage > 0 }),
-    chooseSpots('to', 'opp', { title: 'Move them to' }),
+    chooseSpots('to', 'opp', { title: 'Move them to', filter: (ctx, t) => !noEffects(ctx.s, ctx.db, t, 'ability') }),
     act((ctx) => {
       const from = targetAt(ctx.s, ctx.f.player, picked(ctx, 'from')[0] ?? -2);
       const to = targetAt(ctx.s, foe(ctx), picked(ctx, 'to')[0] ?? -2);
@@ -147,8 +145,8 @@ ability('Pecharunt ex', 'Subjugating Chains', {
   ],
   canUse: (s, db, p) => s.players[p].bench.some((b) => pokemonOf(s, db, b).types?.includes('Darkness') && pokemonOf(s, db, b).name !== 'Pecharunt ex'),
 });
-ability('Kadabra', 'Psychic Draw', { steps: [drawCards(2)], canUse: justEvolved });
-ability('Alakazam', 'Psychic Draw', { steps: [drawCards(3)], canUse: justEvolved });
+ability('Kadabra', 'Psychic Draw', { when: 'evolved', steps: [drawCards(2)] });
+ability('Alakazam', 'Psychic Draw', { when: 'evolved', steps: [drawCards(3)] });
 ability("N's Zoroark ex", 'Trade', {
   steps: [chooseCards('d', (ctx) => me(ctx).hand, { title: 'Discard a card', min: 1 }), moveCards('d', 'hand', 'discard'), drawCards(2)],
   canUse: (s, _db, p) => s.players[p].hand.length > 0,
@@ -167,7 +165,8 @@ ability('Chien-Pao', 'Snow Sink', {
       ctx.s.stadium = undefined;
     }),
   ],
-  canUse: (s, db, p, spot) => justBenched(s, db, p, spot) && !!s.stadium,
+  when: 'benched',
+  canUse: (s) => !!s.stadium,
 });
 ability('Mega Rayquaza ex', "Ruler's Roar", {
   steps: [
@@ -179,7 +178,7 @@ ability('Mega Rayquaza ex', "Ruler's Roar", {
       p.deck.push(...rest);
     }),
   ],
-  canUse: justBenched,
+  when: 'benched',
 });
 ability('Iron Leaves ex', 'Rapid Vernier', {
   steps: [
@@ -200,7 +199,7 @@ ability('Iron Leaves ex', 'Rapid Vernier', {
       }
     }),
   ],
-  canUse: justBenched,
+  when: 'benched',
 });
 ability("Ethan's Ho-Oh ex", 'Golden Flame', {
   steps: [

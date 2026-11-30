@@ -27,6 +27,8 @@ export interface AbilityEffect {
   /** "You can't use more than 1 X Ability each turn" */
   oncePerName?: boolean;
   canUse?: (s: GameState, db: Db, player: Player, spot: Spot) => boolean;
+  /** offered once, right when the Pokémon is played from the hand onto the Bench or to evolve (see triggers.ts) */
+  when?: 'benched' | 'evolved';
   /** used from the hand instead of in play; the card is the effect's source */
   fromHand?: (s: GameState, db: Db, player: Player, card: Uid) => boolean;
 }
@@ -78,8 +80,8 @@ export interface Passive {
   prevent?: (q: Q, defender: Target, attacker: Target) => boolean;
   /** damage counters from attacks' and Abilities' effects can't be put on this Pokémon */
   noCounters?: (q: Q, defender: Target, by: Player) => boolean;
-  /** effects of the opponent's attacks (not damage) don't apply to this Pokémon */
-  noEffects?: (q: Q, defender: Target) => boolean;
+  /** effects of the opponent's attacks (or Abilities, for `by: 'ability'`), not damage, don't apply to this Pokémon */
+  noEffects?: (q: Q, defender: Target, by: 'attack' | 'ability') => boolean;
   /** this Pokémon's Abilities are turned off */
   noAbilities?: (q: Q, t: Target, ability: string) => boolean;
   /** Tools have no effect */
@@ -119,6 +121,8 @@ export interface CardEffects {
   /** a Special Energy's effect when attached from the hand */
   attach?: Step[];
   stadium?: StadiumUse;
+  /** programs queued by passives (Handheld Fan), by key */
+  triggers?: Record<string, Step[]>;
 }
 
 const REGISTRY = new Map<string, CardEffects>();
@@ -133,6 +137,7 @@ export function register(name: string, effects: CardEffects): void {
     passive: effects.passive ?? had.passive,
     attach: effects.attach ?? had.attach,
     stadium: effects.stadium ?? had.stadium,
+    triggers: { ...had.triggers, ...effects.triggers },
   });
 }
 
@@ -140,4 +145,4 @@ export const effectsOf = (name: string): CardEffects | undefined => REGISTRY.get
 export const registered = () => REGISTRY;
 
 /** Program names stored in frames: "attack|Charizard ex|Burning Darkness" */
-export const programName = (kind: 'attack' | 'trainer' | 'ability' | 'attach' | 'stadium', card: string, key = '') => `${kind}|${card}|${key}`;
+export const programName = (kind: 'attack' | 'trainer' | 'ability' | 'attach' | 'stadium' | 'trigger', card: string, key = '') => `${kind}|${card}|${key}`;
