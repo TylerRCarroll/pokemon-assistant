@@ -53,6 +53,20 @@ describe('AI', () => {
     expect(s.phase).toBe('over');
   }, 60_000);
 
+  it('thinks on the page when background workers are unavailable', async () => {
+    const { AiPool } = await import('./ai/pool');
+    expect(typeof Worker).toBe('undefined');
+    const s = newGame(db, { seed: 12, decks: [lists[0], lists[1]] });
+    const r: Rng = { rng: 2 };
+    while (s.phase === 'setup' || toAct(s) !== 0) apply(s, db, quickMove(s, db, r));
+    const pool = new AiPool();
+    pool.init(db);
+    const thoughts = await pool.think(s, 4);
+    expect(thoughts.length).toBeGreaterThan(0);
+    expect(thoughts[0].score).toBeGreaterThanOrEqual(thoughts[thoughts.length - 1].score);
+    expect(await pool.move(s, 'casual')).toBeDefined();
+  }, 60_000);
+
   it('scores a win above everything and a lead in Prize cards above a level game', () => {
     const s = newGame(db, { seed: 4, decks: [lists[0], lists[1]] });
     const r: Rng = { rng: 5 };

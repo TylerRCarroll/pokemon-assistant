@@ -8,7 +8,7 @@ import { useDecksStore } from '../../../state/tcg';
 import { loadMeta } from '../../../tcg/cards';
 import { FORMATS, type FormatId } from '../../../tcg/formats';
 import { AiPool } from '../../../tcg/sim/ai/pool';
-import type { Level, Thought } from '../../../tcg/sim/ai/players';
+import { casualMove, type Level, type Thought } from '../../../tcg/sim/ai/players';
 import { describe } from '../../../tcg/sim/describe';
 import { apply, legalActions, newGame, replay, toAct } from '../../../tcg/sim/game';
 import { deckGaps, loadDb, practiceDeck } from '../../../tcg/sim/load';
@@ -351,7 +351,15 @@ function Game({
         // a short pause between the computer's moves, so they can be followed
         if (live) setTimeout(() => live && act(a), Math.max(0, 450 - (Date.now() - started)));
       })
-      .catch((e: unknown) => live && setProblem(`The computer got stuck: ${e instanceof Error ? e.message : String(e)}`))
+      .catch((e: unknown) => {
+        if (!live) return;
+        // its background worker failed: make a quick move here instead, so the game goes on
+        act(casualMove(s, db, { rng: Date.now() & 0x7fffffff }));
+        const why = e instanceof Error ? e.message : String(e);
+        setProblem(
+          `The computer's thinking failed (${why}), so it made a quick move instead.${/worker failed/.test(why) ? ' If the app was updated while this page was open, reload the page.' : ''}`,
+        );
+      })
       .finally(() => live && setThinking(false));
     return () => {
       live = false;
@@ -423,14 +431,30 @@ function Game({
 
 /** What the smart AI would do in your place: each move played forward many times, best first */
 function Hint({ s, db }: { s: GameState; db: Db }) {
-  const [thoughts, setThoughts] = useState<Thought[] | 'thinking'>();
+  const [thoughts, setThoughts] = useState<Thought[] | { since: number } | { error: string }>();
+  const [, tick] = useState(0);
   const pool = useRef<AiPool | undefined>(undefined);
   useEffect(() => () => pool.current?.stop(), []);
+  const thinking = !!thoughts && 'since' in thoughts;
+  // a clock while thinking, so a slow device shows it's working
+  useEffect(() => {
+    if (!thinking) return;
+    const t = setInterval(() => tick((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, [thinking]);
   const ask = async () => {
-    setThoughts('thinking');
+    setThoughts({ since: Date.now() });
     pool.current ??= new AiPool();
     pool.current.init(db);
-    setThoughts(await pool.current.think(s));
+    try {
+      setThoughts(await pool.current.think(s));
+    } catch (e) {
+      setThoughts({ error: e instanceof Error ? e.message : String(e) });
+    }
+  };
+  const cancel = () => {
+    pool.current?.stop();
+    setThoughts(undefined);
   };
   if (!thoughts)
     return (
@@ -438,7 +462,27 @@ function Hint({ s, db }: { s: GameState; db: Db }) {
         Hint: what would the computer do?
       </button>
     );
-  if (thoughts === 'thinking') return <p className="text-sm text-slate-500">Thinking it through…</p>;
+  if ('since' in thoughts)
+    return (
+      <div className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+        Thinking it through… {Math.floor((Date.now() - thoughts.since) / 1000)}s
+        <button className={button} onClick={cancel}>
+          Cancel
+        </button>
+      </div>
+    );
+  if ('error' in thoughts)
+    return (
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-red-600">
+          The computer couldn't think this through ({thoughts.error}).
+          {/worker failed/.test(thoughts.error) && ' If the app was updated while this page was open, reloading the page fixes it.'}
+        </span>
+        <button className={button} onClick={ask}>
+          Try again
+        </button>
+      </div>
+    );
   const best = thoughts[0];
   // differences smaller than the playouts' own noise are a coin toss
   const noise = (t: Thought) => (t.spread + best.spread) / Math.sqrt(t.playouts);

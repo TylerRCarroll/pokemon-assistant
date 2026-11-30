@@ -9,6 +9,8 @@ import { ACTIVE } from '../../../tcg/sim/types';
 import type { Action, Db, GameState, Player, Prompt, Slot, Spot, Uid } from '../../../tcg/sim/types';
 import type { EnergyType } from '../../../tcg/types';
 import { CardImage, EnergyIcon } from '../bits';
+import { ZoomProvider } from './Zoom';
+import { useZoom } from './zoomContext';
 import type { TcgData } from '../useTcg';
 
 export const button =
@@ -41,24 +43,41 @@ export function Board({ s, db, tcg, viewer, names, canAct, onAction }: BoardProp
   const them = (viewer === 0 ? 1 : 0) as Player;
   const acting = toAct(s);
 
-  const select = (uid: Uid) => setSelected((x) => (x === uid ? undefined : uid));
   const act = (a: Action) => {
     setSelected(undefined);
     onAction(a);
   };
+  const myTurn = s.phase === 'play' && !s.pending && canAct && acting === viewer;
+  /** Tapping a card selects it (the action list below narrows to it) and offers its actions in the pop-up */
+  const select = (uid: Uid) => {
+    setSelected(uid);
+    const mine = myTurn ? relatedActions(s, actions, uid) : [];
+    return mine.length
+      ? (close: () => void) =>
+          mine.map((a, i) => (
+            <button
+              key={i}
+              className={`${a.type === 'attack' ? primary : button} text-left`}
+              onClick={() => {
+                close();
+                act(a);
+              }}
+            >
+              {describe(s, db, a)}
+            </button>
+          ))
+      : undefined;
+  };
 
   return (
+    <ZoomProvider s={s} db={db} tcg={tcg}>
     <div className="space-y-3">
       <Side s={s} db={db} tcg={tcg} player={them} name={names[them]} top selected={selected} onSelect={select} />
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="text-slate-500">
           Turn {s.turn} · {s.phase === 'over' ? 'game over' : `${names[s.current]} to play`}
         </span>
-        {s.stadium && (
-          <span className="rounded bg-emerald-100 px-2 py-0.5 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200">
-            Stadium: {cardOf(s, db, s.stadium.uid).name}
-          </span>
-        )}
+        {s.stadium && <StadiumBadge s={s} db={db} uid={s.stadium.uid} />}
       </div>
       <Side s={s} db={db} tcg={tcg} player={viewer} name={names[viewer]} selected={selected} onSelect={select} />
       <Hand s={s} db={db} tcg={tcg} player={viewer} selected={selected} onSelect={select} />
@@ -69,6 +88,31 @@ export function Board({ s, db, tcg, viewer, names, canAct, onAction }: BoardProp
         <Actions s={s} db={db} actions={actions} selected={selected} onAction={act} />
       )}
     </div>
+    </ZoomProvider>
+  );
+}
+
+function StadiumBadge({ s, db, uid }: { s: GameState; db: Db; uid: Uid }) {
+  const zoom = useZoom();
+  return (
+    <button onClick={() => zoom({ uid })} className="rounded bg-emerald-100 px-2 py-0.5 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200">
+      Stadium: {cardOf(s, db, uid).name}
+    </button>
+  );
+}
+
+/** The actions about one card: playing it from the hand, or what a Pokémon in play can do or have done to it */
+function relatedActions(s: GameState, actions: Action[], uid: Uid): Action[] {
+  const p = s.players[s.current];
+  const spot = p.active && top(p.active) === uid ? ACTIVE : p.bench.findIndex((b) => top(b) === uid);
+  const inPlay = spot === ACTIVE || spot >= 0;
+  return actions.filter(
+    (a) =>
+      a.type !== 'end' &&
+      (actionCard(s, a) === uid ||
+        (inPlay && 'spot' in a && a.spot === spot && a.type !== 'ability') ||
+        (inPlay && a.type === 'ability' && a.spot === spot) ||
+        (spot === ACTIVE && (a.type === 'attack' || a.type === 'retreat'))),
   );
 }
 
@@ -91,9 +135,10 @@ function Side({
   name: string;
   top?: boolean;
   selected?: Uid;
-  onSelect: (uid: Uid) => void;
+  onSelect: Select;
 }) {
   const p = s.players[player];
+  const zoom = useZoom();
   const [showDiscard, setShowDiscard] = useState(false);
   const stats = (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
@@ -136,7 +181,13 @@ function Side({
       )}
       {showDiscard && (
         <div className="flex flex-wrap gap-1 text-xs">
-          {p.discard.length ? p.discard.map((u) => <span key={u} className="rounded bg-slate-100 px-1.5 py-0.5 dark:bg-slate-800">{cardOf(s, db, u).name}</span>) : 'Empty'}
+          {p.discard.length
+            ? p.discard.map((u) => (
+                <button key={u} onClick={() => zoom({ uid: u })} className="rounded bg-slate-100 px-1.5 py-0.5 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">
+                  {cardOf(s, db, u).name}
+                </button>
+              ))
+            : 'Empty'}
         </div>
       )}
     </section>
@@ -144,6 +195,8 @@ function Side({
 }
 
 const CONDITION: Record<string, string> = { asleep: 'Asleep', paralyzed: 'Paralyzed', confused: 'Confused', poisoned: 'Poisoned', burned: 'Burned' };
+/** Select a card; returns the buttons the pop-up offers for it, if any */
+type Select = (uid: Uid) => ((close: () => void) => React.ReactNode) | undefined;
 
 function Mon({
   s,
@@ -164,15 +217,21 @@ function Mon({
   spot: Spot;
   big?: boolean;
   selected?: Uid;
-  onSelect: (uid: Uid) => void;
+  onSelect: Select;
 }) {
+  const zoom = useZoom();
   const uid = top(slot);
   const t = { slot, owner, spot };
   const hp = maxHp(s, db, t);
   const left = Math.max(0, hp - slot.damage);
+  /** an attached card: its own pop-up, not the Pokémon's */
+  const attached = (u: Uid) => (e: React.MouseEvent) => {
+    e.stopPropagation();
+    zoom({ uid: u, inPlay: t });
+  };
   return (
     <button
-      onClick={() => onSelect(uid)}
+      onClick={() => zoom({ uid, inPlay: t, controls: onSelect(uid) })}
       className={`shrink-0 rounded p-0.5 text-left ${selected === uid ? 'ring-2 ring-blue-500' : ''} ${big ? 'w-24' : 'w-16'}`}
       title={pokemonOf(s, db, slot).name}
     >
@@ -185,10 +244,16 @@ function Mon({
       </div>
       <div className="flex flex-wrap gap-0.5">
         {slot.energy.map((e) => (
-          <EnergyChip key={e} s={s} db={db} t={t} uid={e} />
+          <span key={e} role="button" tabIndex={-1} onClick={attached(e)}>
+            <EnergyChip s={s} db={db} t={t} uid={e} />
+          </span>
         ))}
       </div>
-      {slot.tool !== undefined && <div className="truncate text-[10px] text-slate-500">🔧 {cardOf(s, db, slot.tool).name}</div>}
+      {slot.tool !== undefined && (
+        <div role="button" tabIndex={-1} onClick={attached(slot.tool)} className="truncate text-[10px] text-slate-500 underline decoration-dotted">
+          🔧 {cardOf(s, db, slot.tool).name}
+        </div>
+      )}
       {slot.conditions.length > 0 && <div className="text-[10px] font-semibold text-purple-700 dark:text-purple-300">{slot.conditions.map((c) => CONDITION[c]).join(', ')}</div>}
     </button>
   );
@@ -205,14 +270,15 @@ function EnergyChip({ s, db, t, uid }: { s: GameState; db: Db; t: { slot: Slot; 
   );
 }
 
-function Hand({ s, db, tcg, player, selected, onSelect }: { s: GameState; db: Db; tcg: TcgData; player: Player; selected?: Uid; onSelect: (uid: Uid) => void }) {
+function Hand({ s, db, tcg, player, selected, onSelect }: { s: GameState; db: Db; tcg: TcgData; player: Player; selected?: Uid; onSelect: Select }) {
+  const zoom = useZoom();
   const hand = s.players[player].hand;
   return (
     <section>
       <div className="mb-1 text-xs text-slate-500">Your hand ({hand.length})</div>
       <div className="flex gap-1 overflow-x-auto pb-1">
         {hand.map((u) => (
-          <button key={u} onClick={() => onSelect(u)} className={`w-16 shrink-0 rounded p-0.5 ${selected === u ? 'ring-2 ring-blue-500' : ''}`} title={cardOf(s, db, u).name}>
+          <button key={u} onClick={() => zoom({ uid: u, controls: onSelect(u) })} className={`w-16 shrink-0 rounded p-0.5 ${selected === u ? 'ring-2 ring-blue-500' : ''}`} title={cardOf(s, db, u).name}>
             <Pic s={s} db={db} tcg={tcg} uid={u} />
           </button>
         ))}
@@ -225,19 +291,9 @@ function Hand({ s, db, tcg, player, selected, onSelect }: { s: GameState; db: Db
 
 function Actions({ s, db, actions, selected, onAction }: { s: GameState; db: Db; actions: Action[]; selected?: Uid; onAction: (a: Action) => void }) {
   // a selected Pokémon in play also shows what can be done *to* it (attach, evolve, Tools)
-  const spotOfSelected = (() => {
-    const p = s.players[s.current];
-    if (p.active && top(p.active) === selected) return ACTIVE;
-    const i = p.bench.findIndex((b) => top(b) === selected);
-    return i >= 0 ? i : undefined;
-  })();
-  const about = (a: Action) =>
-    selected === undefined ||
-    actionCard(s, a) === selected ||
-    (spotOfSelected !== undefined && 'spot' in a && a.spot === spotOfSelected && a.type !== 'ability') ||
-    (spotOfSelected === ACTIVE && (a.type === 'attack' || a.type === 'retreat'));
+  const about = selected === undefined ? actions : relatedActions(s, actions, selected);
   const always = actions.filter((a) => a.type === 'attack' || a.type === 'end');
-  const rest = actions.filter((a) => a.type !== 'attack' && a.type !== 'end' && about(a));
+  const rest = about.filter((a) => a.type !== 'attack' && a.type !== 'end');
   const cost = retreatCost(s, db, s.current);
   return (
     <section className={`${cardBox} space-y-2 p-2`}>
@@ -249,7 +305,7 @@ function Actions({ s, db, actions, selected, onAction }: { s: GameState; db: Db;
         ))}
       </div>
       <div className="text-xs text-slate-500">
-        {selected === undefined ? 'Tap a card to see what you can do with it.' : `${cardOf(s, db, selected).name}:`}
+        {selected === undefined ? 'Tap a card to read it and see what you can do with it.' : `${cardOf(s, db, selected).name}:`}
         {cost > 0 && selected === undefined && ` Retreat Cost ${cost}.`}
       </div>
       <div className="flex flex-col gap-1">
@@ -272,28 +328,45 @@ function SetupPicker({ s, db, tcg, player, onDone }: { s: GameState; db: Db; tcg
   const basics = s.players[player].hand.filter((u) => cardOf(s, db, u).category === 'Pokemon' && cardOf(s, db, u).stage === 'Basic');
   const [active, setActive] = useState<Uid | undefined>(basics[0]);
   const [bench, setBench] = useState<Uid[]>([]);
+  const zoom = useZoom();
+  const makeActive = (u: Uid) => {
+    setActive(u);
+    setBench((b) => b.filter((x) => x !== u));
+  };
+  const toggleBench = (u: Uid) => setBench((b) => (b.includes(u) ? b.filter((x) => x !== u) : [...b, u]));
+  const canBench = (u: Uid) => active !== u && (bench.includes(u) || bench.length < 5);
   return (
     <section className={`${cardBox} space-y-2 p-2 text-sm`}>
       <div className="font-semibold">Choose your Active Pokémon, then any Basic Pokémon for your Bench</div>
       <div className="flex flex-wrap gap-2">
         {basics.map((u) => (
-          <div key={u} className="w-20">
-            <Pic s={s} db={db} tcg={tcg} uid={u} className={active === u ? 'ring-2 ring-blue-500' : bench.includes(u) ? 'ring-2 ring-emerald-500' : ''} />
-            <div className="mt-1 flex gap-1">
-              <button
-                className={`${button} px-1 py-0.5 text-xs`}
-                onClick={() => {
-                  setActive(u);
-                  setBench((b) => b.filter((x) => x !== u));
-                }}
-              >
+          <div key={u} className="w-24">
+            <button
+              className="w-full"
+              onClick={() =>
+                zoom({
+                  uid: u,
+                  controls: (close) => (
+                    <>
+                      <button className={primary} disabled={active === u} onClick={() => (makeActive(u), close())}>
+                        Make Active
+                      </button>
+                      <button className={button} disabled={!canBench(u)} onClick={() => (toggleBench(u), close())}>
+                        {bench.includes(u) ? 'Take off the Bench' : 'Put on the Bench'}
+                      </button>
+                    </>
+                  ),
+                })
+              }
+            >
+              <Pic s={s} db={db} tcg={tcg} uid={u} className={active === u ? 'ring-2 ring-blue-500' : bench.includes(u) ? 'ring-2 ring-emerald-500' : ''} />
+            </button>
+            <div className="mt-1 text-center text-[11px] text-slate-500">{active === u ? 'Active' : bench.includes(u) ? 'Bench' : '\u00a0'}</div>
+            <div className="mt-1 flex flex-col gap-1">
+              <button className={`${button} w-full px-1 py-1 text-xs`} disabled={active === u} onClick={() => makeActive(u)}>
                 Active
               </button>
-              <button
-                className={`${button} px-1 py-0.5 text-xs`}
-                disabled={active === u || (!bench.includes(u) && bench.length >= 5)}
-                onClick={() => setBench((b) => (b.includes(u) ? b.filter((x) => x !== u) : [...b, u]))}
-              >
+              <button className={`${button} w-full px-1 py-1 text-xs`} disabled={!canBench(u)} onClick={() => toggleBench(u)}>
                 {bench.includes(u) ? 'Unbench' : 'Bench'}
               </button>
             </div>
@@ -310,13 +383,28 @@ function SetupPicker({ s, db, tcg, player, onDone }: { s: GameState; db: Db; tcg
 /** A question from a card effect or the rules: pick cards, Pokémon, or one of a few options */
 function PromptPanel({ s, db, tcg, prompt, onAnswer }: { s: GameState; db: Db; tcg: TcgData; prompt: Prompt; onAnswer: (a: Action) => void }) {
   const [picks, setPicks] = useState<number[]>([]);
+  const zoom = useZoom();
   if (prompt.kind === 'promote') {
     return (
       <section className={`${cardBox} space-y-2 p-2 text-sm`}>
         <div className="font-semibold">Choose your new Active Pokémon</div>
         <div className="flex flex-wrap gap-2">
           {s.players[prompt.player].bench.map((b, i) => (
-            <button key={b.stack[0]} className="w-20" onClick={() => onAnswer({ type: 'promote', player: prompt.player, to: i })}>
+            <button
+              key={b.stack[0]}
+              className="w-20"
+              onClick={() =>
+                zoom({
+                  uid: top(b),
+                  inPlay: { slot: b, owner: prompt.player, spot: i },
+                  controls: (close) => (
+                    <button className={primary} onClick={() => (close(), onAnswer({ type: 'promote', player: prompt.player, to: i }))}>
+                      Send out {pokemonOf(s, db, b).name}
+                    </button>
+                  ),
+                })
+              }
+            >
               <Pic s={s} db={db} tcg={tcg} uid={top(b)} />
               <div className="text-xs">{pokemonOf(s, db, b).name}</div>
             </button>
@@ -346,7 +434,22 @@ function PromptPanel({ s, db, tcg, prompt, onAnswer }: { s: GameState; db: Db; t
       ) : (
         <div className="flex max-h-80 flex-wrap gap-1 overflow-y-auto">
           {prompt.options.map((o) => (
-            <button key={o} onClick={() => toggle(o)} className={`w-16 rounded p-0.5 ${picks.includes(o) ? 'ring-2 ring-blue-500' : ''}`}>
+            <button
+              key={o}
+              onClick={() => {
+                const slot = prompt.from === 'spots' ? (o === ACTIVE ? s.players[prompt.owner!].active : s.players[prompt.owner!].bench[o]) : undefined;
+                zoom({
+                  uid: slot ? top(slot) : o,
+                  inPlay: slot && { slot, owner: prompt.owner!, spot: o },
+                  controls: (close) => (
+                    <button className={picks.includes(o) ? button : primary} onClick={() => (toggle(o), close())}>
+                      {picks.includes(o) ? 'Remove from your choice' : 'Choose this'}
+                    </button>
+                  ),
+                });
+              }}
+              className={`w-16 rounded p-0.5 ${picks.includes(o) ? 'ring-2 ring-blue-500' : ''}`}
+            >
               {prompt.from === 'cards' ? (
                 <Pic s={s} db={db} tcg={tcg} uid={o} />
               ) : (
@@ -358,9 +461,9 @@ function PromptPanel({ s, db, tcg, prompt, onAnswer }: { s: GameState; db: Db; t
             </button>
           ))}
           {seen.map((u) => (
-            <div key={u} className="w-16 p-0.5 opacity-30" title="Can't be chosen">
+            <button key={u} className="w-16 p-0.5 opacity-30" title="Can't be chosen" onClick={() => zoom({ uid: u })}>
               <Pic s={s} db={db} tcg={tcg} uid={u} />
-            </div>
+            </button>
           ))}
         </div>
       )}
