@@ -9,7 +9,8 @@ import { apply, legalActions, toAct } from '../game';
 import { random, shuffle } from '../rng';
 import { other } from '../zones';
 import type { Action, Db, GameState, Player, Uid } from '../types';
-import { evaluate } from './evaluate';
+import { evaluate, WIN } from './evaluate';
+import { distinct } from './keys';
 
 export type Level = 'casual' | 'smart';
 
@@ -51,16 +52,6 @@ export function guess(s: GameState, db: Db, viewer: Player, r: Rng): GameState {
   return c;
 }
 
-/** Copies of the same move (two copies of one card in hand) count once */
-function distinct(s: GameState, options: Action[]): Action[] {
-  const seen = new Set<string>();
-  return options.filter((a) => {
-    const key = JSON.stringify(a, (k, v) => (k === 'card' ? s.cards[v as number] : v));
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
 
 // ---- quick play, for thinking ahead ---------------------------------------------------------------------------------
 
@@ -166,6 +157,9 @@ export interface Thought {
   /** spread of those scores, to tell real differences from luck */
   spread: number;
   playouts: number;
+  /** playouts that ended with the game won or lost */
+  wins: number;
+  losses: number;
 }
 
 /** Play a guessed copy forward with quick moves until the end of the opponent's next turn (or the game) */
@@ -187,7 +181,7 @@ export function think(s: GameState, db: Db, r: Rng, playouts = 8, options = dist
     }
     const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
     const spread = Math.sqrt(scores.reduce((a, b) => a + (b - mean) ** 2, 0) / scores.length);
-    return { action, score: mean, spread, playouts };
+    return { action, score: mean, spread, playouts, wins: scores.filter((x) => x >= WIN).length, losses: scores.filter((x) => x <= -WIN).length };
   });
 }
 

@@ -16,6 +16,8 @@ import type { Action, Db, DeckList, GameRecord, GameState, Player } from '../../
 import { Segmented } from '../bits';
 import { useTcg, type TcgData } from '../useTcg';
 import { Board, button, primary } from './Board';
+import { Review } from './Review';
+import { deleteGame, loadGames, saveGame, type SavedGame } from './saved';
 
 type Mode = 'practice' | 'computer' | 'hotseat';
 interface DeckOption {
@@ -38,6 +40,8 @@ export function PlayPage() {
   const [level, setLevel] = useState<Level>('smart');
   const [game, setGame] = useState<{ db: Db; record: GameRecord; mode: Mode; hide: boolean; level: Level } | undefined>();
   const [error, setError] = useState<string>();
+  const [saved, setSaved] = useState(loadGames);
+  const [reviewing, setReviewing] = useState<{ db: Db; record: GameRecord; names: [string, string]; players: Player[] } | undefined>();
 
   const options = useMemo((): DeckOption[] => {
     const own = decks
@@ -58,7 +62,26 @@ export function PlayPage() {
   const { data: db, loading } = usePromise(() => loadDb(chosen), [myDeck?.key, theirDeck?.key]);
 
   if (!tcg) return <p className="text-slate-500">Loading cards…</p>;
-  if (game) return <Game tcg={tcg} {...game} onExit={() => setGame(undefined)} />;
+  if (reviewing) return <Review tcg={tcg} {...reviewing} onBack={() => setReviewing(undefined)} />;
+  if (game)
+    return (
+      <Game
+        tcg={tcg}
+        {...game}
+        onExit={() => {
+          setGame(undefined);
+          setSaved(loadGames());
+        }}
+      />
+    );
+
+  const review = async (record: GameRecord, names: [string, string], players: Player[]) => {
+    try {
+      setReviewing({ db: await loadDb(record.decks), record, names, players });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
 
   const start = () => {
     if (!db || !myDeck) return;
@@ -142,7 +165,76 @@ export function PlayPage() {
           {loading ? 'Loading cards…' : 'Start game'}
         </button>
       </section>
+      <RecentGames
+        games={saved}
+        onReview={(g) => review(g.record, g.names, g.mode === 'hotseat' ? [0, 1] : [0])}
+        onDelete={(g) => {
+          deleteGame(g.id);
+          setSaved(loadGames());
+        }}
+        onPaste={(record) => review(record, [record.decks[0].name, record.decks[1].name], [0])}
+      />
     </div>
+  );
+}
+
+/** Finished games kept on this device, and a box to review a copied game */
+function RecentGames({
+  games,
+  onReview,
+  onDelete,
+  onPaste,
+}: {
+  games: SavedGame[];
+  onReview: (g: SavedGame) => void;
+  onDelete: (g: SavedGame) => void;
+  onPaste: (record: GameRecord) => void;
+}) {
+  const [text, setText] = useState('');
+  const [bad, setBad] = useState(false);
+  const paste = () => {
+    try {
+      const record = JSON.parse(text) as GameRecord;
+      if (!Array.isArray(record.actions) || record.decks?.length !== 2) throw new Error('not a game');
+      setBad(false);
+      onPaste(record);
+    } catch {
+      setBad(true);
+    }
+  };
+  return (
+    <section className={`${cardBox} space-y-2 p-3 text-sm`}>
+      <h2 className="font-semibold">Review a game</h2>
+      {games.length ? (
+        <ul className="space-y-1">
+          {games.map((g) => (
+            <li key={g.id} className="flex flex-wrap items-center gap-2">
+              <span className="min-w-0 flex-1">
+                <span className="text-xs text-slate-500">{new Date(g.date).toLocaleDateString()} </span>
+                {g.names[0]} vs {g.names[1]}:{' '}
+                {g.winner === undefined ? 'unfinished' : g.winner === 'draw' ? 'draw' : `${g.names[g.winner]} won`} in {g.turns} turns
+              </span>
+              <button className={button} onClick={() => onReview(g)}>
+                Review
+              </button>
+              <button className={button} onClick={() => onDelete(g)} aria-label="Forget this game">
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-slate-500">Finished games are kept here (the last 10) so you can go over them.</p>
+      )}
+      <details>
+        <summary className="cursor-pointer text-slate-600 dark:text-slate-400">Review a copied game</summary>
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} className="mt-1 w-full rounded border border-slate-300 p-1 font-mono text-xs dark:border-slate-700 dark:bg-slate-800" placeholder="Paste a game from Copy game" />
+        {bad && <p className="text-red-600">That doesn't look like a copied game.</p>}
+        <button className={button} onClick={paste} disabled={!text.trim()}>
+          Review it
+        </button>
+      </details>
+    </section>
   );
 }
 
@@ -270,6 +362,14 @@ function Game({
   // passing the device: cover the board when the other player has to act
   const covered = mode === 'hotseat' && hide && acting !== undefined && shownTo !== acting;
 
+  // a finished game is kept for review
+  const [reviewing, setReviewing] = useState(false);
+  useEffect(() => {
+    if (s.phase !== 'over') return;
+    saveGame({ id: String(record.seed), date: Date.now(), record, names, mode, level: mode === 'computer' ? level : undefined, winner: s.winner, reason: s.reason, turns: s.turn });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.phase]);
+
   /** Take back your last move (and the practice opponent's moves after it) */
   const undo = () => {
     const actors = actorsOf(db, record);
@@ -281,6 +381,8 @@ function Game({
     setS(replay(db, back));
     setProblem(undefined);
   };
+
+  if (reviewing) return <Review db={db} tcg={tcg} record={record} names={names} players={mode === 'hotseat' ? [0, 1] : [0]} onBack={() => setReviewing(false)} />;
 
   return (
     <div className="space-y-3">
@@ -297,6 +399,9 @@ function Game({
       {s.phase === 'over' && (
         <div className={`${cardBox} border-blue-400 p-3 text-sm font-semibold`}>
           {s.winner === 'draw' ? "It's a draw." : `${names[s.winner as Player]} won.`} {s.reason}
+          <button className={`${primary} ml-2`} onClick={() => setReviewing(true)}>
+            Review this game
+          </button>
         </div>
       )}
       {problem && <p className="text-sm text-red-600">{problem}</p>}

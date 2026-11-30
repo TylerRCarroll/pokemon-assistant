@@ -48,8 +48,16 @@ export function describe(s: GameState, db: Db, a: Action): string {
       return 'End turn';
     case 'promote':
       return `Send out ${spotName(s, db, a.player, a.to)}`;
-    case 'choose':
-      return `Choose ${a.picks.length ? a.picks.map((p) => (s.pending?.kind === 'choose' && s.pending.from === 'cards' ? name(p) : String(p))).join(', ') : 'nothing'}`;
+    case 'choose': {
+      const q = s.pending?.kind === 'choose' ? s.pending : undefined;
+      const what = !a.picks.length
+        ? 'nothing'
+        : a.picks
+            .map((p) => (q?.from === 'cards' ? name(p) : q?.from === 'spots' ? spotName(s, db, q.owner ?? me, p) : (q?.labels?.[p] ?? String(p))))
+            .join(', ');
+      // the question gives the answer its meaning ("Choose a Basic Pokémon for your Bench: Dreepy")
+      return q ? `${q.title.replace(/\?$/, '')}: ${what}` : `Choose ${what}`;
+    }
   }
 }
 

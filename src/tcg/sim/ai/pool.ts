@@ -3,21 +3,12 @@
 import { legalActions } from '../game';
 import type { Action, Db, GameState } from '../types';
 import type { Level, Thought } from './players';
+import { distinct } from './keys';
 import type { AiReply, AiRequest } from './worker';
 
 let nextId = 1;
 const seed = () => Math.floor(Math.random() * 2 ** 31);
 
-/** Moves that are really the same (two copies of one card) count once */
-function distinct(s: GameState, options: Action[]): Action[] {
-  const seen = new Set<string>();
-  return options.filter((a) => {
-    const key = JSON.stringify(a, (k, v) => (k === 'card' ? s.cards[v as number] : v));
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
 
 export class AiPool {
   private workers: Worker[] = [];
