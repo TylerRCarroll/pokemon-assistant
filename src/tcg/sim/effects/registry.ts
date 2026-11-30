@@ -1,9 +1,10 @@
 // Card effects as small step programs. A step runs, then says to go on, wait for a choice, or stop. A game in the
 // middle of an effect stores only { program, pc, vars } (a Frame), so it stays plain JSON and replays exactly.
 import type { EnergyType, TypeMod } from '../../types';
-import type { Db, Frame, GameState, Player, Slot, Spot, Uid } from '../types';
+import type { Db, Frame, GameState, Player, Slot, Spot, Uid, Unit } from '../types';
 
-export type StepResult = 'next' | 'wait' | 'stop';
+/** 'call': run the attack named in vars.call ({ card, attack }) as part of this one, then carry on */
+export type StepResult = 'next' | 'wait' | 'stop' | 'call';
 export interface Ctx {
   s: GameState;
   db: Db;
@@ -13,6 +14,8 @@ export type Step = (ctx: Ctx) => StepResult;
 
 export interface TrainerEffect {
   steps: Step[];
+  /** may be played on the player's first turn even though it's a Supporter (Team Rocket's Proton) */
+  firstTurn?: boolean;
   /** extra conditions to play it (a target to search for, a Pokémon to evolve...) */
   canPlay?: (s: GameState, db: Db, player: Player, uid: Uid) => boolean;
 }
@@ -86,11 +89,19 @@ export interface Passive {
   /** an attack's cost, instead of its printed one */
   cost?: (q: Q, t: Target, attack: string, printed: EnergyType[]) => EnergyType[] | undefined;
   /** what an Energy card provides, instead of its usual */
-  provides?: (q: Q, t: Target, energy: Uid, usual: (EnergyType | 'Any')[]) => (EnergyType | 'Any')[] | undefined;
+  provides?: (q: Q, t: Target, energy: Uid, usual: Unit[]) => Unit[] | undefined;
   /** this Pokémon can't be affected by Special Conditions (and recovers from them) */
   noConditions?: (q: Q, t: Target) => boolean;
   /** a Pokémon was damaged by an attack (Lucky Helmet, Spiky Energy) */
   damaged?: (q: Q, defender: Target, attacker: Target) => void;
+  /** a card can't be played from the hand (Genesect's ACE Nullifier) */
+  blockTrainer?: (q: Q, player: Player, card: Uid) => boolean;
+  /** a Pokémon may evolve into this card the turn it was played */
+  evolveNow?: (q: Q, t: Target, into: Uid) => boolean;
+  /** would be Knocked Out by an attack's damage: return true to survive (Durable Body) */
+  survive?: (q: Q, t: Target) => boolean;
+  /** during Pokémon Checkup */
+  checkup?: (q: Q) => void;
   /** a Pokémon was put onto the Bench from the hand */
   benched?: (q: Q, t: Target) => void;
   /** the end of its owner's turn */

@@ -1,7 +1,10 @@
 // Turning TcgCard data into the simulator's SimCard, and the questions the rules ask about cards
 import type { EnergyType, TcgCard } from '../types';
 import { ENERGY_TYPES } from '../types';
-import type { Db, GameState, SimCard, Slot, Uid } from './types';
+import teraJson from '../../../data-src/tcg/tera.json';
+import type { Db, GameState, SimCard, Slot, Uid, Unit } from './types';
+
+const TERA = new Set((teraJson as { tera: string[] }).tera);
 
 const SYMBOL: Record<string, EnergyType> = {
   G: 'Grass',
@@ -26,8 +29,10 @@ function basicEnergyType(name: string): EnergyType | undefined {
  * What a Special Energy provides, from "provides {C} Energy", "provides ColorlessColorless Energy",
  * "provides every type of Energy". Unknown wording counts as one Colorless.
  */
-export function specialProvides(effect = ''): (EnergyType | 'Any')[] {
+export function specialProvides(effect = ''): Unit[] {
   if (/every type of Energy|Energy of every type/i.test(effect)) return ['Any'];
+  const pair = /provides 2 in any combination of (\w+) Energy and (\w+) Energy/.exec(effect);
+  if (pair) return [`${pair[1]}|${pair[2]}` as Unit, `${pair[1]}|${pair[2]}` as Unit];
   const m = /provides? ((?:\{[A-Z]\}|Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Metal|Fairy|Dragon|Colorless|\s)+?) Energy/.exec(effect);
   if (!m) return ['Colorless'];
   const units: EnergyType[] = [];
@@ -67,6 +72,7 @@ export function simCard(c: TcgCard): SimCard {
       retreat: c.retreat ?? 0,
       prizes: prizesOf(c),
       ruleBox: c.ruleBox,
+      tera: TERA.has(c.id) || undefined,
     };
   }
   if (c.category === 'Trainer') {
@@ -96,44 +102,53 @@ export function maxHp(s: GameState, db: Db, slot: Slot): number {
   return pokemonOf(s, db, slot).hp ?? 10;
 }
 
-/** The Energy units attached to a Pokémon */
-export function energyUnits(s: GameState, db: Db, slot: Slot): (EnergyType | 'Any')[] {
-  return slot.energy.flatMap((e) => cardOf(s, db, e).provides ?? ['Colorless']);
-}
+/** Whether a unit of Energy counts as a type */
+const fits = (u: Unit, t: EnergyType) => u === t || u === 'Any' || (u.includes('|') && u.split('|').includes(t));
 
-/** Whether these Energy units pay for a cost: typed costs first, then Colorless from whatever's left */
-export function pays(units: (EnergyType | 'Any')[], cost: EnergyType[] = []): boolean {
+/**
+ * Whether these Energy units pay for a cost: each typed cost needs its own fitting unit (tried every way, since
+ * "Any" and two-type units can go either way), then Colorless takes whatever's left.
+ */
+export function pays(units: Unit[], cost: EnergyType[] = []): boolean {
   if (units.length < cost.length) return false;
-  const have = new Map<string, number>();
-  for (const u of units) have.set(u, (have.get(u) ?? 0) + 1);
-  let any = have.get('Any') ?? 0;
-  for (const t of cost) {
-    if (t === 'Colorless') continue;
-    const n = have.get(t) ?? 0;
-    if (n > 0) have.set(t, n - 1);
-    else if (any > 0) any--;
-    else return false;
-  }
-  return true;
+  const typed = cost.filter((t) => t !== 'Colorless');
+  // plain units first, flexible ones last, so the search rarely backtracks
+  const pool = [...units].sort((a, b) => flex(a) - flex(b));
+  const used = pool.map(() => false);
+  const assign = (i: number): boolean => {
+    if (i === typed.length) return true;
+    for (let k = 0; k < pool.length; k++) {
+      if (used[k] || !fits(pool[k], typed[i])) continue;
+      used[k] = true;
+      if (assign(i + 1)) return true;
+      used[k] = false;
+    }
+    return false;
+  };
+  return assign(0);
 }
+const flex = (u: Unit) => (u === 'Any' ? 2 : u.includes('|') ? 1 : 0);
 
 /** Energy cards to discard to pay a retreat cost, keeping what the Pokémon's attacks need where possible */
-export function retreatEnergy(s: GameState, db: Db, slot: Slot, cost: number): Uid[] | undefined {
+/** `units`: how much Energy each attached card provides in play right now (see providesOf); by default its printed amount */
+export function retreatEnergy(s: GameState, db: Db, slot: Slot, cost: number, units = (uid: Uid) => (cardOf(s, db, uid).provides ?? ['Colorless']).length): Uid[] | undefined {
   if (cost <= 0) return [];
   const needed = new Set((pokemonOf(s, db, slot).attacks ?? []).flatMap((a) => a.cost ?? []));
   // cheapest to lose first: types no attack needs, then basic Energy, then the rest
   const order = [...slot.energy].sort((a, b) => keep(a) - keep(b));
   function keep(uid: Uid): number {
     const c = cardOf(s, db, uid);
-    const useful = (c.provides ?? []).some((t) => t !== 'Colorless' && needed.has(t as EnergyType));
+    const useful = (c.provides ?? []).some((t) => t !== 'Colorless' && [...needed].some((n) => fits(t, n)));
     return (useful ? 2 : 0) + (c.basicEnergy ? 0 : 1);
   }
   const out: Uid[] = [];
   let paid = 0;
   for (const uid of order) {
     if (paid >= cost) break;
+    const n = units(uid);
+    if (!n) continue;
     out.push(uid);
-    paid += (cardOf(s, db, uid).provides ?? ['Colorless']).length;
+    paid += n;
   }
   return paid >= cost ? out : undefined;
 }

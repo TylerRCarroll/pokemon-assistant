@@ -3,7 +3,7 @@
 // choice sees the same result.
 import { applyTypeMods, baseDamage } from '../damage';
 import { cardOf, isBasicPokemon, pokemonOf, top } from '../cards';
-import { maxHp, noConditions, noEffects, sources, targetAt, unitsOf, weaknessOf } from '../mods';
+import { benchRoom, maxHp, noConditions, noEffects, sources, targetAt, unitsOf, weaknessOf } from '../mods';
 import { flip, shuffle } from '../rng';
 import { addCondition, draw, inPlay, log, other, removeFrom, slotAt, switchActive } from '../zones';
 import { ACTIVE } from '../types';
@@ -176,7 +176,7 @@ export const moveCards =
     for (const uid of uids) {
       if (!removeFrom(p[from], uid)) continue;
       if (to === 'bench') {
-        if (p.bench.length >= 5) {
+        if (benchRoom(ctx.s, ctx.db, ctx.f.player) <= 0) {
           p[from].push(uid);
           continue;
         }
@@ -199,7 +199,7 @@ export function search(name: string, title: string, test: (c: SimCard, ctx: Ctx)
   return [
     chooseCards(name, matching(deckOf, test), {
       title,
-      max: to === 'bench' ? (ctx) => Math.min(num(ctx, max), 5 - me(ctx).bench.length) : max,
+      max: to === 'bench' ? (ctx) => Math.min(num(ctx, max), benchRoom(ctx.s, ctx.db, ctx.f.player)) : max,
       seen: deckOf,
     }),
     moveCards(name, 'deck', to),
@@ -322,6 +322,8 @@ export const discardEnergy =
     for (const uid of picked(ctx, name)) {
       for (const owner of [0, 1] as Player[]) {
         for (const { slot } of inPlay(ctx.s, owner)) {
+          // Boomerang Energy discarded by its own Pokémon's attack comes straight back
+          if (to === 'discard' && slot === selfSlot(ctx) && ctx.f.vars.after === 'attack' && card(ctx, uid).name === 'Boomerang Energy') continue;
           if (!removeFrom(slot.energy, uid)) continue;
           const p = ctx.s.players[owner];
           if (to === 'deck') {
@@ -384,8 +386,11 @@ export function damageTo(ctx: Ctx, target: Player, spot: Spot, amount: number, o
     for (const src of sources(s, db)) d -= src.passive.taken?.({ s, db, src }, defender, attacker) ?? 0;
     for (const l of s.lasting) if (l.kind === 'reduce' && l.player === target && l.target === defender.slot.stack[0]) d -= l.amount ?? 0;
     if (s.lasting.some((l) => l.kind === 'protect' && l.player === target && l.target === defender.slot.stack[0])) d = 0;
+    if (isEx(pokemonOf(s, db, attacker.slot)) && s.lasting.some((l) => l.kind === 'protectFromEx' && l.player === target && l.target === defender.slot.stack[0])) d = 0;
     if (attacker && sources(s, db).some((src) => src.passive.prevent?.({ s, db, src }, defender, attacker))) d = 0;
   }
+  // Tera Pokémon take no damage from attacks while on the Bench
+  if (spot !== ACTIVE && pokemonOf(s, db, defender.slot).tera) d = 0;
   d = Math.max(0, d);
   defender.slot.damage += d;
   if (d > 0 && attacker && defender.owner !== attacker.owner) for (const src of sources(s, db)) src.passive.damaged?.({ s, db, src }, defender, attacker);

@@ -76,6 +76,7 @@ export function switchActive(s: GameState, player: Player, benchIndex: number): 
     p.bench[benchIndex] = p.active;
   } else p.bench.splice(benchIndex, 1);
   p.active = incoming;
+  incoming.movedUp = s.turn;
 }
 
 export const hasBasic = (s: GameState, db: Db, cards: Uid[]) => cards.some((u) => isBasicPokemon(cardOf(s, db, u)));

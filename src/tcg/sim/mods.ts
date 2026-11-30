@@ -3,7 +3,7 @@
 import { cardOf, pokemonOf, top } from './cards';
 import { effectsOf, type Passive, type Q, type Source, type Target } from './effects/registry';
 import { inPlay, slotAt } from './zones';
-import type { Db, GameState, Player, Slot, Spot, Uid } from './types';
+import type { Db, GameState, Player, Slot, Spot, Uid, Unit } from './types';
 import type { EnergyType, TypeMod } from '../types';
 
 /** Every passive effect in play. `raw` skips the checks for Abilities and Tools being turned off. */
@@ -67,7 +67,7 @@ export function retreatCostOf(s: GameState, db: Db, t: Target): number {
 }
 
 /** What one attached Energy card provides */
-export function providesOf(s: GameState, db: Db, t: Target, energy: Uid): (EnergyType | 'Any')[] {
+export function providesOf(s: GameState, db: Db, t: Target, energy: Uid): Unit[] {
   const usual = cardOf(s, db, energy).provides ?? ['Colorless'];
   let out = usual;
   each(s, db, (q, p) => {
@@ -77,7 +77,7 @@ export function providesOf(s: GameState, db: Db, t: Target, energy: Uid): (Energ
   return out;
 }
 
-export function unitsOf(s: GameState, db: Db, t: Target): (EnergyType | 'Any')[] {
+export function unitsOf(s: GameState, db: Db, t: Target): Unit[] {
   return t.slot.energy.flatMap((e) => providesOf(s, db, t, e));
 }
 
@@ -103,6 +103,13 @@ export function costOf(s: GameState, db: Db, t: Target, attack: string): EnergyT
   });
   return out;
 }
+
+/** How many Pokémon a player may have on their Bench: 8 with Area Zero Underdepths and a Tera Pokémon in play */
+export function benchMax(s: GameState, db: Db, player: Player): number {
+  if (s.stadium && cardOf(s, db, s.stadium.uid).name === 'Area Zero Underdepths' && inPlay(s, player).some((x) => pokemonOf(s, db, x.slot).tera)) return 8;
+  return 5;
+}
+export const benchRoom = (s: GameState, db: Db, player: Player) => Math.max(0, benchMax(s, db, player) - s.players[player].bench.length);
 
 export function noConditions(s: GameState, db: Db, t: Target): boolean {
   return sources(s, db).some((src) => src.passive.noConditions?.({ s, db, src }, t));

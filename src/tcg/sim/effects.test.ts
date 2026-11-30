@@ -197,10 +197,64 @@ describe('compiled attacks', () => {
   });
 });
 
+describe('engine features for the long tail', () => {
+  it('Tera Pokémon take no attack damage on the Bench', () => {
+    const s = scene({ active: 'Fezandipiti ex', energy: ['Basic Darkness Energy', 'Basic Darkness Energy', 'Basic Darkness Energy'] }, { active: 'Squirtle', bench: ['Teal Mask Ogerpon ex'] });
+    attackNamed(s, 'Cruel Arrow');
+    answer(s, [0]);
+    expect(s.players[1].bench[0].damage).toBe(0);
+  });
+
+  it('Forest of Vitality lets a Grass Pokémon evolve the turn it was played', () => {
+    const s = scene({ active: 'Squirtle', hand: ['Snivy', 'Servine', 'Forest of Vitality'] }, { active: 'Squirtle' });
+    apply(s, db, { type: 'bench', card: inHand(s, 0, 'Snivy') });
+    expect(legalActions(s, db).some((a) => a.type === 'evolve')).toBe(false);
+    play(s, 'Forest of Vitality');
+    expect(legalActions(s, db).some((a) => a.type === 'evolve')).toBe(true);
+  });
+
+  it("Mew ex uses a Benched Pokémon's attack with its own Energy", () => {
+    const s = scene({ active: 'Mew ex', bench: ['Fan Rotom'], energy: ['Basic Psychic Energy'] }, { active: 'Squirtle' });
+    const copy = legalActions(s, db).find((a) => a.type === 'attack' && a.from === 0);
+    expect(copy).toBeDefined();
+    s.stadium = { uid: s.cards.push(id('Forest of Vitality')) - 1, owner: 0 };
+    apply(s, db, copy!);
+    // Assault Landing: 70 with a Stadium in play
+    expect(s.players[1].active!.damage).toBe(70);
+  });
+
+  it("N's Zoroark ex's Night Joker uses a Benched N's Pokémon's attack", () => {
+    const s = scene({ active: "N's Zoroark ex", bench: ["N's Zorua"], energy: ['Basic Darkness Energy', 'Basic Darkness Energy'] }, { active: 'Squirtle' });
+    s.players[0].active!.stack.unshift(s.cards.push(id("N's Zorua")) - 1);
+    attackNamed(s, 'Night Joker');
+    // one Benched N's Pokémon with one attack: nothing to ask
+    expect(s.players[1].active!.damage).toBe(20);
+    expect(s.current).toBe(1);
+  });
+
+  it('Festival Lead attacks twice with Festival Grounds in play', () => {
+    const s = scene({ active: 'Dipplin', bench: ['Applin', 'Applin'], energy: ['Basic Grass Energy'] }, { active: 'Teal Mask Ogerpon ex' });
+    s.stadium = { uid: s.cards.push(id('Festival Grounds')) - 1, owner: 0 };
+    attackNamed(s, 'Do the Wave');
+    expect(s.current).toBe(0);
+    expect(legalActions(s, db).map((a) => a.type)).toEqual(['attack', 'end']);
+    attackNamed(s, 'Do the Wave');
+    expect(s.players[1].active!.damage).toBe(80);
+    expect(s.current).toBe(1);
+  });
+
+  it("Team Rocket's Energy pays Psychic or Darkness, only on a Team Rocket's Pokémon", async () => {
+    const { pays } = await import('./cards');
+    expect(pays(['Psychic|Darkness', 'Psychic|Darkness'], ['Psychic', 'Darkness'])).toBe(true);
+    expect(pays(['Psychic|Darkness', 'Psychic|Darkness'], ['Fire'])).toBe(false);
+    expect(pays(['Any', 'Fire'], ['Fire', 'Water'])).toBe(true);
+  });
+});
+
 describe('coverage', () => {
   it('knows what is and isn’t simulated', () => {
     expect(missing(db[id("Boss's Orders")])).toEqual([]);
     expect(missing(db[id('Basic Fire Energy')])).toEqual([]);
-    expect(missing(db[id('Mew ex')])).toContain('Ability: Memory Helix');
+    expect(missing(db[id('Azurill')])).toContain('Ability: Bouncy-Bounce Charge');
   });
 });

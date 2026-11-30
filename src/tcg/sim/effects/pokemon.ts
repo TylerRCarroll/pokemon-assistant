@@ -1,7 +1,7 @@
 // Pokémon Abilities and attacks written by hand, most-played first. Attacks whose text the compiler understands
 // (compile.ts) don't need to be here.
 import { isBasicPokemon, pokemonOf } from '../cards';
-import { targetAt } from '../mods';
+import { benchRoom, targetAt } from '../mods';
 import { inPlay, log, slotAt, switchActive } from '../zones';
 import { ACTIVE } from '../types';
 import type { Db, GameState, Player, Spot } from '../types';
@@ -94,7 +94,8 @@ ability('Munkidori', 'Adrena-Brain', {
   ],
   canUse: (s, db, p, spot) => {
     const slot = slotAt(s, p, spot);
-    return !!slot && slot.energy.some((u) => db[s.cards[u]].provides?.some((t) => t === 'Darkness' || t === 'Any')) && inPlay(s, p).some((x) => x.slot.damage > 0);
+    const watched = [0, 1].some((pl) => inPlay(s, pl as Player).some((x) => pokemonOf(s, db, x.slot).name === 'Patrat'));
+    return !watched && !!slot && slot.energy.some((u) => db[s.cards[u]].provides?.some((t) => t === 'Darkness' || t === 'Any')) && inPlay(s, p).some((x) => x.slot.damage > 0);
   },
 });
 ability('Drakloak', 'Recon Directive', {
@@ -245,7 +246,7 @@ attack('Dragapult ex', 'Phantom Dive', [
 attack('Dudunsparce ex', 'Tenacious Tail', [damage((ctx) => 60 * [opp(ctx).active, ...opp(ctx).bench].filter((x) => x && isEx(pokemonOf(ctx.s, ctx.db, x))).length)]);
 attack('Teal Mask Ogerpon ex', 'Myriad Leaf Shower', [damage((ctx) => 30 + 30 * (energyOn(ctx, targetAt(ctx.s, 0, ACTIVE)) + energyOn(ctx, targetAt(ctx.s, 1, ACTIVE))))]);
 attack('Duskull', 'Come and Get You', [
-  chooseCards('c', (ctx) => me(ctx).discard.filter((u) => card(ctx, u).name === 'Duskull'), { title: 'Put up to 3 Duskull onto your Bench', max: (ctx) => Math.min(3, 5 - me(ctx).bench.length) }),
+  chooseCards('c', (ctx) => me(ctx).discard.filter((u) => card(ctx, u).name === 'Duskull'), { title: 'Put up to 3 Duskull onto your Bench', max: (ctx) => Math.min(3, benchRoom(ctx.s, ctx.db, ctx.f.player)) }),
   moveCards('c', 'discard', 'bench'),
 ]);
 attack('Dusknoir', 'Shadow Bind', [printedDamage('150'), lasting('cantRetreat', 'oppNextTurn', 'defender')]);

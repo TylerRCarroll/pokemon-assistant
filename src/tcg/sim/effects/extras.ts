@@ -1,6 +1,6 @@
 // More hand-written cards: ones that needed the Weakness, cost, Stadium-use, hand-Ability and "when damaged" hooks
 import { cardOf, isBasicPokemon, pokemonOf } from '../cards';
-import { targetAt } from '../mods';
+import { benchRoom, targetAt } from '../mods';
 import { draw, inPlay, log } from '../zones';
 import { ACTIVE } from '../types';
 import type { EnergyType } from '../../types';
@@ -59,13 +59,13 @@ register('Talonflame ex', {
         act((ctx) => {
           const p = me(ctx);
           const i = p.hand.indexOf(ctx.f.source);
-          if (i < 0 || p.bench.length >= 5) return;
+          if (i < 0 || benchRoom(ctx.s, ctx.db, ctx.f.player) <= 0) return;
           p.hand.splice(i, 1);
           p.bench.push({ stack: [ctx.f.source], energy: [], damage: 0, conditions: [], since: ctx.s.turn });
         }),
       ],
       fromHand: (s, db, p) =>
-        s.players[p].bench.length < 5 && inPlay(s, p).some((x) => { const c = pokemonOf(s, db, x.slot); return c.name.startsWith('Mega ') && c.name.endsWith(' ex') && !!c.types?.includes('Colorless'); }),
+        benchRoom(s, db, p) > 0 && inPlay(s, p).some((x) => { const c = pokemonOf(s, db, x.slot); return c.name.startsWith('Mega ') && c.name.endsWith(' ex') && !!c.types?.includes('Colorless'); }),
     },
   },
 });
@@ -198,7 +198,7 @@ register('Academy at Night', {
 });
 register('Lumiose City', {
   trainer: { steps: [] },
-  stadium: { steps: [...search('s', 'Choose a Basic Pokémon for your Bench', isBasicPokemon, 1, 'bench'), endsTurn], canUse: (s, _db, p) => s.players[p].bench.length < 5 },
+  stadium: { steps: [...search('s', 'Choose a Basic Pokémon for your Bench', isBasicPokemon, 1, 'bench'), endsTurn], canUse: (s, db, p) => benchRoom(s, db, p) > 0 },
 });
 register('Festival Grounds', {
   trainer: { steps: [] },

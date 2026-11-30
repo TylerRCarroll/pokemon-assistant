@@ -20,15 +20,20 @@ export interface SimCard {
   /** Prize cards the opponent takes for knocking it out (1, 2 for ex/V, 3 for VMAX and Mega ex) */
   prizes?: number;
   ruleBox?: boolean;
+  /** a Tera Pokémon (from data-src/tcg/tera.json): no damage from attacks while on the Bench */
+  tera?: boolean;
   // Trainer
   trainerType?: 'Item' | 'Supporter' | 'Stadium' | 'Tool' | 'Other';
   aceSpec?: boolean;
   // Energy
   basicEnergy?: boolean;
   /** what one copy provides when attached: a list of units ("Any" counts as every type) */
-  provides?: (EnergyType | 'Any')[];
+  provides?: Unit[];
   effect?: string;
 }
+
+/** One unit of Energy: a type, "Any" (every type), or a choice of types ("Psychic|Darkness") */
+export type Unit = EnergyType | 'Any' | `${EnergyType}|${EnergyType}`;
 
 /** Card instances in a game are numbered; state.cards[uid] is the card id */
 export type Uid = number;
@@ -51,6 +56,8 @@ export interface Slot {
   played?: number;
   /** turn it was evolved by playing a card from the hand ("when you play this Pokémon from your hand to evolve") */
   evolved?: number;
+  /** turn it moved from the Bench to the Active Spot */
+  movedUp?: number;
 }
 
 export interface PlayerState {
@@ -132,6 +139,10 @@ export interface TurnFlags {
   stadium: boolean;
   /** "Once during your turn" abilities already used: `${uid}:${index}`, and `name:${ability}` for "can't use more than 1" */
   used: string[];
+  /** names of Supporters played this turn */
+  supporters?: string[];
+  /** the Active Pokémon may attack once more (Festival Lead) */
+  again?: boolean;
 }
 
 export interface GameState {
@@ -168,7 +179,8 @@ export type Action =
   | { type: 'handAbility'; card: Uid }
   /** the Stadium in play's "once during each player's turn" effect */
   | { type: 'stadium' }
-  | { type: 'attack'; index: number }
+  /** `from`: use an attack of this Benched Pokémon instead (Mew ex's Memory Helix) */
+  | { type: 'attack'; index: number; from?: Spot }
   | { type: 'end' }
   /** answers a prompt */
   | { type: 'promote'; player: Player; to: number }

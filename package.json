@@ -19,7 +19,8 @@
     "fetch:tcg": "tsx scripts/fetch-tcg.ts",
     "fetch:prices": "tsx scripts/fetch-prices.ts",
     "fetch:meta": "tsx scripts/fetch-meta.ts",
-    "sim:coverage": "tsx scripts/sim-coverage.ts"
+    "sim:coverage": "tsx scripts/sim-coverage.ts",
+    "fetch:tera": "tsx scripts/fetch-tera.ts"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",

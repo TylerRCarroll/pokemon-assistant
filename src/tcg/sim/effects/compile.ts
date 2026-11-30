@@ -247,7 +247,7 @@ const RULES: Rule[] = [
   [/^Discard the top (\d+|a) cards? of your opponent's deck\./, (m, p) => p.post.push(act((ctx) => opp(ctx).discard.push(...opp(ctx).deck.splice(0, n(m[1])))))],
   [/^Discard the top (\d+|a) cards? of your deck\./, (m, p) => p.post.push(act((ctx) => me(ctx).discard.push(...me(ctx).deck.splice(0, n(m[1])))))],
   [/^(?:You may search|Search) your deck for (a|an|up to \d+|\d+) (.+?) and put (?:it|them) (into your hand|onto your Bench)\. Then, shuffle your deck\./, (m, p) => {
-    const test = cardTest(m[2].replace(/,? reveal (?:it|them)$/, ''));
+    const test = cardTest(m[2].replace(/,? reveal (?:it|them),?$/, ''));
     if (!test) throw new Error('search');
     const max = n(m[1].replace('up to ', ''));
     const bench = m[3] === 'onto your Bench';

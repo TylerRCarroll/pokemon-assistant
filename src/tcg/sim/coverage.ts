@@ -3,6 +3,7 @@ import './effects/trainers';
 import './effects/pokemon';
 import './effects/energy';
 import './effects/extras';
+import './effects/more';
 import { understood } from './effects/compile';
 import { effectsOf } from './effects/registry';
 import type { SimCard } from './types';

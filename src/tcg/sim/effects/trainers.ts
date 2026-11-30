@@ -39,12 +39,12 @@ import {
 } from './ops';
 import { register, type Ctx, type Step, type TrainerEffect } from './registry';
 import { draw, log } from '../zones';
-import { targetAt } from '../mods';
+import { benchRoom as room, targetAt } from '../mods';
 
 const trainer = (name: string, steps: Step[], canPlay?: TrainerEffect['canPlay']) => register(name, { trainer: { steps, canPlay } });
 const pokemon = (c: SimCard) => c.category === 'Pokemon';
 const hasBench = (s: GameState, _db: Db, p: Player) => s.players[p].bench.length > 0;
-const benchRoom = (s: GameState, _db: Db, p: Player) => s.players[p].bench.length < 5;
+const benchRoom = (s: GameState, db: Db, p: Player) => room(s, db, p) > 0;
 const oppBench = (s: GameState, _db: Db, p: Player) => s.players[p === 0 ? 1 : 0].bench.length > 0;
 const inDiscard = (test: (c: SimCard) => boolean) => (s: GameState, db: Db, p: Player) => s.players[p].discard.some((u) => test(cardOf(s, db, u)));
 /** Cards in the hand other than the one being played */

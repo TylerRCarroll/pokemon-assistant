@@ -1,5 +1,6 @@
 # Refreshes the Trading Card Game data once a week: the card pool and banlists (fetch:tcg), the TCGplayer price
-# snapshot (fetch:prices) and popular decks from Limitless tournaments (fetch:meta). Commits the result when anything
+# snapshot (fetch:prices), popular decks from Limitless tournaments (fetch:meta), and which Pokémon ex are Tera
+# Pokémon for the game simulator (fetch:tera; only new cards are looked up). Commits the result when anything
 # changed, then redeploys the site.
 # Live prices in the app don't depend on this; it keeps deck costs, collection value and new sets current.
 name: Refresh TCG data
@@ -37,6 +38,8 @@ jobs:
           key: limitless-${{ github.run_id }}
           restore-keys: limitless-
       - run: npm run fetch:meta
+      # after fetch:meta: it checks the Pokémon ex that appear in tournament lists
+      - run: npm run fetch:tera
 
       # a bad day at TCGdex or tcgcsv shouldn't wipe out the data: stop if either shrank by more than 5%
       - name: Check nothing went missing
