@@ -9,6 +9,7 @@ import { finishesOf, usd } from '../../tcg/prices';
 import type { IndexRow, TcgCard } from '../../tcg/types';
 import { CardImage } from './bits';
 import { CardSearchBox } from './CardSearchBox';
+import { BulkImport } from './BulkImport';
 import { ImportPanel } from './DecksPage';
 import { copyOrSave } from './share';
 import { useSnapshot } from './usePrices';
@@ -20,6 +21,7 @@ export function CollectionPage() {
   const { setQty, addMany } = useCollectionStore.getState();
   const [filter, setFilter] = useState('');
   const [importing, setImporting] = useState(false);
+  const [bulk, setBulk] = useState(false);
   const [note, setNote] = useState<string>();
 
   const copies = owned.reduce((n, c) => n + c.qty, 0);
@@ -77,6 +79,13 @@ export function CollectionPage() {
         >
           Paste a list…
         </button>
+        <button
+          onClick={() => setBulk(!bulk)}
+          aria-expanded={bulk}
+          className="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+        >
+          Bulk add by set…
+        </button>
         {owned.length > 0 && (
           <button onClick={exportAll} className="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">
             Export
@@ -84,6 +93,17 @@ export function CollectionPage() {
         )}
       </div>
       {note && <p className="text-sm text-emerald-700 dark:text-emerald-400">{note}</p>}
+
+      {bulk && tcg && (
+        <BulkImport
+          tcg={tcg}
+          onAdd={(entries) => {
+            addMany(entries);
+            setNote(`Added ${entries.reduce((n, e) => n + e.qty, 0)} cards.`);
+            setTimeout(() => setNote(undefined), 4000);
+          }}
+        />
+      )}
 
       {importing && tcg && (
         <ImportPanel

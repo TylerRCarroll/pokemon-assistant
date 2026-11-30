@@ -102,6 +102,22 @@ export class DeckResolver {
     return [...(CODE_ALIASES[up] ?? []), ...(this.byCode.get(up) ?? [])];
   }
 
+  /** The sets a printed code (or a set id like "sv08") names */
+  setsForCode(code: string): string[] {
+    const byCode = this.setsFor(code);
+    if (byCode.length) return byCode;
+    const id = code.toLowerCase();
+    return this.bySet.has(id) ? [id] : [];
+  }
+
+  /** The print with this collector number in any of these sets ("16", "016" and "TG05" style numbers) */
+  byNumber(sets: string[], number: string): IndexRow | undefined {
+    const rows = sets.flatMap((s) => this.bySet.get(s) ?? []);
+    const exact = rows.find((r) => normNo(r.no) === normNo(number));
+    // a plain number may skip a promo's letters ("1" for "SWSH001"); "TG05" must never match card 5
+    return exact ?? (/^\d+$/.test(number) ? rows.find((r) => digits(r.no) === digits(number)) : undefined);
+  }
+
   /** The card a line names; `exact` is false when the set/number didn't match and the name decided it */
   resolve(name: string, code?: string, number?: string, format?: FormatId): { row: IndexRow; exact: boolean } | undefined {
     const n = normName(name);
