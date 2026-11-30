@@ -1,12 +1,15 @@
 // Play the card game: practice a deck on your own, or play two decks against each other on one device.
 // The game itself is src/tcg/sim; this page picks the decks and shows the board.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { card as cardBox, input } from '../../../components/ui';
 import { usePromise } from '../../../lib/usePromise';
 import { useDecksStore } from '../../../state/tcg';
 import { loadMeta } from '../../../tcg/cards';
 import { FORMATS, type FormatId } from '../../../tcg/formats';
+import { AiPool } from '../../../tcg/sim/ai/pool';
+import type { Level, Thought } from '../../../tcg/sim/ai/players';
+import { describe } from '../../../tcg/sim/describe';
 import { apply, legalActions, newGame, replay, toAct } from '../../../tcg/sim/game';
 import { deckGaps, loadDb, practiceDeck } from '../../../tcg/sim/load';
 import type { Action, Db, DeckList, GameRecord, GameState, Player } from '../../../tcg/sim/types';
@@ -14,7 +17,7 @@ import { Segmented } from '../bits';
 import { useTcg, type TcgData } from '../useTcg';
 import { Board, button, primary } from './Board';
 
-type Mode = 'practice' | 'hotseat';
+type Mode = 'practice' | 'computer' | 'hotseat';
 interface DeckOption {
   key: string;
   label: string;
@@ -32,7 +35,8 @@ export function PlayPage() {
   const [mine, setMine] = useState('');
   const [theirs, setTheirs] = useState('');
   const [hide, setHide] = useState(true);
-  const [game, setGame] = useState<{ db: Db; record: GameRecord; mode: Mode; hide: boolean } | undefined>();
+  const [level, setLevel] = useState<Level>('smart');
+  const [game, setGame] = useState<{ db: Db; record: GameRecord; mode: Mode; hide: boolean; level: Level } | undefined>();
   const [error, setError] = useState<string>();
 
   const options = useMemo((): DeckOption[] => {
@@ -67,7 +71,7 @@ export function PlayPage() {
     try {
       newGame(db, record);
       setError(undefined);
-      setGame({ db, record, mode, hide });
+      setGame({ db, record, mode, hide, level });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -77,18 +81,35 @@ export function PlayPage() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Play</h1>
       <p className="text-sm text-slate-600 dark:text-slate-400">
-        Play a deck the way it plays at the table. Practice on your own to see how it sets up, or play two decks against each other on one
-        device. A computer opponent and a review of your games are on the way.
+        Play a deck the way it plays at the table: practice on your own to see how it sets up, play against the computer, or play two decks
+        against each other on one device. A review of your games is on the way.
       </p>
       <section className={`${cardBox} space-y-3 p-3 text-sm`}>
         <Segmented<Mode>
           value={mode}
           onChange={setMode}
           options={[
-            { value: 'practice', label: 'Practice alone' },
+            { value: 'practice', label: 'Practice' },
+            { value: 'computer', label: 'vs Computer' },
             { value: 'hotseat', label: 'Two players' },
           ]}
         />
+        {mode === 'computer' && (
+          <label className="flex flex-wrap items-center gap-2">
+            <span className="w-24">Computer</span>
+            <Segmented<Level>
+              value={level}
+              onChange={setLevel}
+              options={[
+                { value: 'casual', label: 'Casual' },
+                { value: 'smart', label: 'Smart' },
+              ]}
+            />
+            <span className="text-xs text-slate-500">
+              {level === 'smart' ? 'Thinks each move through to the end of your next turn.' : 'Takes whatever looks best right now. Quick.'}
+            </span>
+          </label>
+        )}
         <label className="flex flex-wrap items-center gap-2">
           <span className="w-24">Tournament lists</span>
           <select value={format} onChange={(e) => setFormat(e.target.value as FormatId)} className={input}>
@@ -99,7 +120,8 @@ export function PlayPage() {
             ))}
           </select>
         </label>
-        <DeckSelect label={mode === 'practice' ? 'Your deck' : 'Player 1'} value={myDeck?.key ?? ''} options={options} onChange={setMine} />
+        <DeckSelect label={mode === 'hotseat' ? 'Player 1' : 'Your deck'} value={myDeck?.key ?? ''} options={options} onChange={setMine} />
+        {mode === 'computer' && <DeckSelect label="Computer's deck" value={theirDeck?.key ?? ''} options={options} onChange={setTheirs} />}
         {mode === 'hotseat' && (
           <>
             <DeckSelect label="Player 2" value={theirDeck?.key ?? ''} options={options} onChange={setTheirs} />
@@ -170,7 +192,23 @@ function practiceMove(s: GameState, db: Db): Action {
   return options.find((a) => a.type === 'end') ?? options[0];
 }
 
-function Game({ tcg, db, record: start, mode, hide, onExit }: { tcg: TcgData; db: Db; record: GameRecord; mode: Mode; hide: boolean; onExit: () => void }) {
+function Game({
+  tcg,
+  db,
+  record: start,
+  mode,
+  hide,
+  level,
+  onExit,
+}: {
+  tcg: TcgData;
+  db: Db;
+  record: GameRecord;
+  mode: Mode;
+  hide: boolean;
+  level: Level;
+  onExit: () => void;
+}) {
   const [record, setRecord] = useState(start);
   const [s, setS] = useState(() => newGame(db, start));
   const [problem, setProblem] = useState<string>();
@@ -178,8 +216,19 @@ function Game({ tcg, db, record: start, mode, hide, onExit }: { tcg: TcgData; db
   const [shownTo, setShownTo] = useState<Player | undefined>(mode === 'practice' || !hide ? 0 : undefined);
   const human = (p: Player | undefined) => p !== undefined && (mode === 'hotseat' || p === 0);
   const acting = toAct(s);
-  const viewer: Player = mode === 'practice' ? 0 : (acting ?? s.current);
-  const names: [string, string] = mode === 'practice' ? ['You', 'Practice'] : [record.decks[0].name, record.decks[1].name];
+  const viewer: Player = mode === 'hotseat' ? (acting ?? s.current) : 0;
+  const names: [string, string] =
+    mode === 'practice' ? ['You', 'Practice'] : mode === 'computer' ? ['You', `Computer (${record.decks[1].name})`] : [record.decks[0].name, record.decks[1].name];
+  // the computer thinks in background workers
+  const pool = useRef<AiPool | undefined>(undefined);
+  const [thinking, setThinking] = useState(false);
+  useEffect(() => {
+    if (mode !== 'computer') return;
+    const p = new AiPool();
+    p.init(db);
+    pool.current = p;
+    return () => p.stop();
+  }, [db, mode]);
 
   const act = (a: Action) => {
     const next = structuredClone(s);
@@ -194,11 +243,27 @@ function Game({ tcg, db, record: start, mode, hide, onExit }: { tcg: TcgData; db
     setRecord((r) => ({ ...r, actions: [...r.actions, a] }));
   };
 
-  // the practice opponent plays itself
+  // the other side plays itself: the practice Target, or the computer
   useEffect(() => {
     if (acting === undefined || human(acting)) return;
-    const t = setTimeout(() => act(practiceMove(s, db)), 250);
-    return () => clearTimeout(t);
+    if (mode === 'practice') {
+      const t = setTimeout(() => act(practiceMove(s, db)), 250);
+      return () => clearTimeout(t);
+    }
+    let live = true;
+    const started = Date.now();
+    setThinking(true);
+    pool.current
+      ?.move(s, level)
+      .then((a) => {
+        // a short pause between the computer's moves, so they can be followed
+        if (live) setTimeout(() => live && act(a), Math.max(0, 450 - (Date.now() - started)));
+      })
+      .catch((e: unknown) => live && setProblem(`The computer got stuck: ${e instanceof Error ? e.message : String(e)}`))
+      .finally(() => live && setThinking(false));
+    return () => {
+      live = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s]);
 
@@ -227,6 +292,7 @@ function Game({ tcg, db, record: start, mode, hide, onExit }: { tcg: TcgData; db
           Undo
         </button>
         <CopyGame record={record} />
+        {mode === 'computer' && thinking && <span className="text-sm text-slate-500">Computer is thinking…</span>}
       </div>
       {s.phase === 'over' && (
         <div className={`${cardBox} border-blue-400 p-3 text-sm font-semibold`}>
@@ -244,8 +310,53 @@ function Game({ tcg, db, record: start, mode, hide, onExit }: { tcg: TcgData; db
       ) : (
         <Board s={s} db={db} tcg={tcg} viewer={viewer} names={names} canAct={human(acting)} onAction={act} />
       )}
+      {human(acting) && s.phase === 'play' && !covered && <Hint key={record.actions.length} s={s} db={db} />}
       <Log s={s} names={names} />
     </div>
+  );
+}
+
+/** What the smart AI would do in your place: each move played forward many times, best first */
+function Hint({ s, db }: { s: GameState; db: Db }) {
+  const [thoughts, setThoughts] = useState<Thought[] | 'thinking'>();
+  const pool = useRef<AiPool | undefined>(undefined);
+  useEffect(() => () => pool.current?.stop(), []);
+  const ask = async () => {
+    setThoughts('thinking');
+    pool.current ??= new AiPool();
+    pool.current.init(db);
+    setThoughts(await pool.current.think(s));
+  };
+  if (!thoughts)
+    return (
+      <button className={button} onClick={ask}>
+        Hint: what would the computer do?
+      </button>
+    );
+  if (thoughts === 'thinking') return <p className="text-sm text-slate-500">Thinking it through…</p>;
+  const best = thoughts[0];
+  // differences smaller than the playouts' own noise are a coin toss
+  const noise = (t: Thought) => (t.spread + best.spread) / Math.sqrt(t.playouts);
+  return (
+    <section className={`${cardBox} space-y-1 p-2 text-sm`}>
+      <div className="font-semibold">The computer's view of this move</div>
+      <ol className="space-y-0.5">
+        {thoughts.slice(0, 5).map((t, i) => (
+          <li key={i} className="flex justify-between gap-2">
+            <span>
+              {i + 1}. {describe(s, db, t.action)}
+            </span>
+            <span className="shrink-0 text-xs text-slate-500">
+              {i === 0 ? 'best' : best.score - t.score < noise(t) ? 'about as good' : `${Math.round(best.score - t.score)} worse`}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="text-xs text-slate-500">
+        Each move is played forward to the end of the opponent's next turn {best.playouts} times, with the hidden cards guessed differently
+        each time. Scores count Prize cards first, then board, Energy and threats.
+      </p>
+    </section>
   );
 }
 

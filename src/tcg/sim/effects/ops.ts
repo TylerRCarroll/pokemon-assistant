@@ -134,9 +134,10 @@ export const chooseSpots =
 
 /** "Choose 1:" between labelled options; the index goes in vars[name] */
 export const chooseOption =
-  (name: string, title: string, labels: string[], allowed?: (ctx: Ctx, i: number) => boolean): Step =>
+  (name: string, title: string, labelsOf: string[] | ((ctx: Ctx) => string[]), allowed?: (ctx: Ctx, i: number) => boolean): Step =>
   (ctx) => {
     if (ctx.f.vars[name] !== undefined) return 'next';
+    const labels = typeof labelsOf === 'function' ? labelsOf(ctx) : labelsOf;
     const options = labels.map((_, i) => i).filter((i) => !allowed || allowed(ctx, i));
     if (options.length <= 1) {
       ctx.f.vars[name] = options;

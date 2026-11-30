@@ -165,6 +165,8 @@ export interface GameState {
   next?: 'checkup' | 'turn';
   winner?: Player | 'draw';
   reason?: string;
+  /** a game the AI plays in its head: nothing is logged */
+  silent?: boolean;
   /** random state, advanced by every shuffle and coin flip */
   rng: number;
   log: LogEntry[];

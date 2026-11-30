@@ -6,7 +6,7 @@ import './effects/energy';
 import './effects/extras';
 import './effects/more';
 import { cardOf, isBasicPokemon, pays, pokemonOf, retreatEnergy, top } from './cards';
-import { abilityOff, benchMax, benchRoom, costOf, maxHp, noConditions, providesOf, retreatCostOf, sources, targetAt, unitsOf } from './mods';
+import { abilityOff, benchMax, benchRoom, costOf, frozen, maxHp, noConditions, providesOf, retreatCostOf, sources, targetAt, unitsOf } from './mods';
 import { effectsOf, programName, register, type AbilityEffect, type Step } from './effects/registry';
 import { answered, chooseOption, may, picked, printedDamage, when, yes } from './effects/ops';
 import { enqueue, played } from './triggers';
@@ -145,6 +145,10 @@ function canEvolve(s: GameState, db: Db, uid: Uid, spot: Spot): boolean {
  * the Energy to discard picked by retreatEnergy, so the list stays short enough to search.
  */
 export function legalActions(s: GameState, db: Db): Action[] {
+  return frozen(s, () => listActions(s, db));
+}
+
+function listActions(s: GameState, db: Db): Action[] {
   if (s.phase === 'over') return [];
   if (s.pending) return promptActions(s, db, s.pending);
   if (s.phase === 'setup') return setupActions(s, db);

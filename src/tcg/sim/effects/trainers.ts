@@ -261,10 +261,16 @@ export function candyTargets(s: GameState, db: Db, player: Player, slot: Slot): 
     return c.stage === 'Stage2' && !!c.evolvesFrom && stage1From(db, c.evolvesFrom) === basic.name;
   });
 }
-/** What a Stage 1 evolves from, from any print of it in the card list */
+/** What a Stage 1 evolves from, from any print of it in the card list (worked out once per card list) */
+const evolvesFromByName = new WeakMap<Db, Map<string, string>>();
 function stage1From(db: Db, stage1: string): string | undefined {
-  for (const c of Object.values(db)) if (c.name === stage1 && c.evolvesFrom) return c.evolvesFrom;
-  return undefined;
+  let names = evolvesFromByName.get(db);
+  if (!names) {
+    names = new Map();
+    for (const c of Object.values(db)) if (c.evolvesFrom && !names.has(c.name)) names.set(c.name, c.evolvesFrom);
+    evolvesFromByName.set(db, names);
+  }
+  return names.get(stage1);
 }
 
 trainer('Energy Switch', [

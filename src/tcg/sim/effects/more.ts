@@ -63,13 +63,23 @@ const callAttack = (source: (ctx: Ctx) => number | undefined, attack: (ctx: Ctx)
   ctx.f.vars.call = `${uid}#${name}`;
   return 'call';
 };
+/** Attacks that use another attack: copying one of these could go round forever, so they can't be copied */
+const COPIES = new Set(['Night Joker', 'Seek Inspiration', 'Gemstone Mimicry']);
 /** Pick one attack of a card in play or in a zone: options are its attacks, the answer goes in vars[name] */
 const pickAttackOf = (name: string, uid: (ctx: Ctx) => number | undefined) =>
-  chooseOption(name, 'Choose the attack', ['1st attack', '2nd attack', '3rd attack'], (ctx, i) => {
+  chooseOption(name, 'Choose the attack', (ctx) => {
     const u = uid(ctx);
-    return u !== undefined && i < (card(ctx, u).attacks?.length ?? 0);
+    return u === undefined ? [] : (card(ctx, u).attacks?.map((a) => a.name) ?? []);
+  }, (ctx, i) => {
+    const u = uid(ctx);
+    const atk = u === undefined ? undefined : card(ctx, u).attacks?.[i];
+    return !!atk && !COPIES.has(atk.name);
   });
-const attackName = (ctx: Ctx, uid: number | undefined, var_: string) => (uid === undefined ? undefined : card(ctx, uid).attacks?.[picked(ctx, var_)[0] ?? 0]?.name);
+const attackName = (ctx: Ctx, uid: number | undefined, var_: string) => {
+  const [i] = picked(ctx, var_);
+  const atk = uid === undefined || i === undefined ? undefined : card(ctx, uid).attacks?.[i];
+  return atk && !COPIES.has(atk.name) ? atk.name : undefined;
+};
 
 // ---- Stadiums ---------------------------------------------------------------------------------------------------
 

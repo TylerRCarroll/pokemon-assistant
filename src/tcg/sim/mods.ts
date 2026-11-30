@@ -6,9 +6,38 @@ import { inPlay, slotAt } from './zones';
 import type { Db, GameState, Player, Slot, Spot, Uid, Unit } from './types';
 import type { EnergyType, TypeMod } from '../types';
 
+type Live = Source & { passive: Passive };
+
+/**
+ * While a read-only question is being answered (listing actions, scoring a position), the effects in play can't
+ * change, so they're worked out once and reused. Only `frozen` turns this on; anything that changes the game
+ * runs without it.
+ */
+let memo: { s: GameState; live?: Live[]; raw?: Live[] } | undefined;
+export function frozen<T>(s: GameState, fn: () => T): T {
+  if (memo?.s === s) return fn();
+  const outer = memo;
+  memo = { s };
+  try {
+    return fn();
+  } finally {
+    memo = outer;
+  }
+}
+
 /** Every passive effect in play. `raw` skips the checks for Abilities and Tools being turned off. */
-export function sources(s: GameState, db: Db, raw = false): (Source & { passive: Passive })[] {
-  const out: (Source & { passive: Passive })[] = [];
+export function sources(s: GameState, db: Db, raw = false): Live[] {
+  if (memo?.s === s) {
+    const key = raw ? 'raw' : 'live';
+    return (memo[key] ??= collect(s, db, raw));
+  }
+  return collect(s, db, raw);
+}
+
+function collect(s: GameState, db: Db, raw: boolean): Live[] {
+  const out: Live[] = [];
+  // Abilities and Tools turned off: decided once from the raw list, not once per Pokémon
+  const blockers = raw ? [] : collect(s, db, true).filter((src) => src.passive.noAbilities || src.passive.noTools);
   const add = (src: Source) => {
     const passive = effectsOf(src.name)?.passive;
     if (passive) out.push({ ...src, passive });
@@ -19,8 +48,9 @@ export function sources(s: GameState, db: Db, raw = false): (Source & { passive:
       const card = pokemonOf(s, db, slot);
       const t = { slot, owner, spot };
       const ability = card.abilities?.[0]?.name;
-      if (ability && (raw || !abilityOff(s, db, t, ability))) add({ kind: 'ability', name: card.name, uid: top(slot), owner, slot, spot });
-      if (slot.tool !== undefined && (raw || !toolsOff(s, db, t)))
+      if (ability && (raw || !blockers.some((src) => src.passive.noAbilities?.({ s, db, src }, t, ability))))
+        add({ kind: 'ability', name: card.name, uid: top(slot), owner, slot, spot });
+      if (slot.tool !== undefined && (raw || !blockers.some((src) => src.passive.noTools?.({ s, db, src }, t))))
         add({ kind: 'tool', name: cardOf(s, db, slot.tool).name, uid: slot.tool, owner, slot, spot });
       for (const e of slot.energy) add({ kind: 'energy', name: cardOf(s, db, e).name, uid: e, owner, slot, spot });
     }

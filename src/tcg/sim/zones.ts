@@ -6,6 +6,7 @@ import type { Condition, Db, GameState, Player, Slot, Spot, Uid } from './types'
 export const other = (p: Player): Player => (p === 0 ? 1 : 0);
 
 export function log(s: GameState, text: string, player?: Player): void {
+  if (s.silent) return;
   s.log.push({ turn: s.turn, player, text });
 }
 
