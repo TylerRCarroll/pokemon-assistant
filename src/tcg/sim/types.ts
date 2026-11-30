@@ -47,6 +47,10 @@ export interface Slot {
   conditions: Condition[];
   /** turn it was put into play or last evolved: it can't evolve again that turn */
   since: number;
+  /** turn it was played from the hand onto the Bench ("when you play this Pokémon from your hand onto your Bench") */
+  played?: number;
+  /** turn it was evolved by playing a card from the hand ("when you play this Pokémon from your hand to evolve") */
+  evolved?: number;
 }
 
 export interface PlayerState {
@@ -60,6 +64,10 @@ export interface PlayerState {
   mulligans: number;
   /** placed their opening Pokémon */
   ready: boolean;
+  /** the last turn one of their Pokémon was Knocked Out */
+  lastKo?: number;
+  /** once-a-game effects already used (Legacy Energy...) */
+  once?: string[];
 }
 
 export type Player = 0 | 1;
@@ -77,9 +85,13 @@ export type Prompt =
       player: Player;
       /** what's being chosen, shown to the player */
       title: string;
-      /** card uids to pick from (from a zone), or spots for "choose a Pokémon" */
-      from: 'cards' | 'spots';
+      /** card uids to pick from (from a zone), spots for "choose a Pokémon", or numbered options ("choose 1:") */
+      from: 'cards' | 'spots' | 'options';
       options: number[];
+      /** for options: what each one says */
+      labels?: string[];
+      /** cards the chooser can see but not pick (the rest of a searched deck or looked-at cards) */
+      seen?: number[];
       /** for spots: whose Pokémon */
       owner?: Player;
       min: number;
@@ -118,7 +130,7 @@ export interface TurnFlags {
   supporter: boolean;
   retreated: boolean;
   stadium: boolean;
-  /** "Once during your turn" abilities already used: `${uid}:${index}` */
+  /** "Once during your turn" abilities already used: `${uid}:${index}`, and `name:${ability}` for "can't use more than 1" */
   used: string[];
 }
 
@@ -152,6 +164,10 @@ export type Action =
   | { type: 'trainer'; card: Uid; spot?: Spot }
   | { type: 'retreat'; to: number; energy: Uid[] }
   | { type: 'ability'; spot: Spot; index: number }
+  /** an Ability used from the hand ("if this Pokémon is in your hand") */
+  | { type: 'handAbility'; card: Uid }
+  /** the Stadium in play's "once during each player's turn" effect */
+  | { type: 'stadium' }
   | { type: 'attack'; index: number }
   | { type: 'end' }
   /** answers a prompt */

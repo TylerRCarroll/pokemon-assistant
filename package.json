@@ -18,7 +18,8 @@
     "icons": "tsx scripts/make-icons.ts",
     "fetch:tcg": "tsx scripts/fetch-tcg.ts",
     "fetch:prices": "tsx scripts/fetch-prices.ts",
-    "fetch:meta": "tsx scripts/fetch-meta.ts"
+    "fetch:meta": "tsx scripts/fetch-meta.ts",
+    "sim:coverage": "tsx scripts/sim-coverage.ts"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",

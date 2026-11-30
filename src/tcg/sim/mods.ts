@@ -1,0 +1,113 @@
+// Questions the rules ask that cards in play can change: HP, Retreat Cost, what Energy provides, whether Abilities
+// and Tools work. Each looks at every passive effect in play (see Passive in effects/registry.ts).
+import { cardOf, pokemonOf, top } from './cards';
+import { effectsOf, type Passive, type Q, type Source, type Target } from './effects/registry';
+import { inPlay, slotAt } from './zones';
+import type { Db, GameState, Player, Slot, Spot, Uid } from './types';
+import type { EnergyType, TypeMod } from '../types';
+
+/** Every passive effect in play. `raw` skips the checks for Abilities and Tools being turned off. */
+export function sources(s: GameState, db: Db, raw = false): (Source & { passive: Passive })[] {
+  const out: (Source & { passive: Passive })[] = [];
+  const add = (src: Source) => {
+    const passive = effectsOf(src.name)?.passive;
+    if (passive) out.push({ ...src, passive });
+  };
+  if (s.stadium) add({ kind: 'stadium', name: cardOf(s, db, s.stadium.uid).name, uid: s.stadium.uid, owner: s.stadium.owner });
+  for (const owner of [0, 1] as Player[]) {
+    for (const { slot, spot } of inPlay(s, owner)) {
+      const card = pokemonOf(s, db, slot);
+      const t = { slot, owner, spot };
+      const ability = card.abilities?.[0]?.name;
+      if (ability && (raw || !abilityOff(s, db, t, ability))) add({ kind: 'ability', name: card.name, uid: top(slot), owner, slot, spot });
+      if (slot.tool !== undefined && (raw || !toolsOff(s, db, t)))
+        add({ kind: 'tool', name: cardOf(s, db, slot.tool).name, uid: slot.tool, owner, slot, spot });
+      for (const e of slot.energy) add({ kind: 'energy', name: cardOf(s, db, e).name, uid: e, owner, slot, spot });
+    }
+  }
+  return out;
+}
+
+export function abilityOff(s: GameState, db: Db, t: Target, ability: string): boolean {
+  return sources(s, db, true).some((src) => src.passive.noAbilities?.({ s, db, src }, t, ability));
+}
+
+export function toolsOff(s: GameState, db: Db, t: Target): boolean {
+  return sources(s, db, true).some((src) => src.passive.noTools?.({ s, db, src }, t));
+}
+
+export function targetAt(s: GameState, owner: Player, spot: Spot): Target | undefined {
+  const slot = slotAt(s, owner, spot);
+  return slot && { slot, owner, spot };
+}
+
+/** Find where a slot is now */
+export function targetOf(s: GameState, slot: Slot): Target | undefined {
+  for (const owner of [0, 1] as Player[]) for (const x of inPlay(s, owner)) if (x.slot === slot) return { slot, owner, spot: x.spot };
+  return undefined;
+}
+
+const each = (s: GameState, db: Db, fn: (q: Q, p: Passive) => void) => {
+  for (const src of sources(s, db)) fn({ s, db, src }, src.passive);
+};
+
+export function maxHp(s: GameState, db: Db, t: Target): number {
+  let hp = pokemonOf(s, db, t.slot).hp ?? 10;
+  each(s, db, (q, p) => (hp += p.hp?.(q, t) ?? 0));
+  return Math.max(10, hp);
+}
+
+export const hpLeftOf = (s: GameState, db: Db, t: Target) => maxHp(s, db, t) - t.slot.damage;
+
+export function retreatCostOf(s: GameState, db: Db, t: Target): number {
+  let cost = pokemonOf(s, db, t.slot).retreat ?? 0;
+  each(s, db, (q, p) => (cost += p.retreat?.(q, t) ?? 0));
+  for (const l of s.lasting) if (l.kind === 'retreat' && l.player === t.owner) cost += l.amount ?? 0;
+  return Math.max(0, cost);
+}
+
+/** What one attached Energy card provides */
+export function providesOf(s: GameState, db: Db, t: Target, energy: Uid): (EnergyType | 'Any')[] {
+  const usual = cardOf(s, db, energy).provides ?? ['Colorless'];
+  let out = usual;
+  each(s, db, (q, p) => {
+    const changed = p.provides?.(q, t, energy, usual);
+    if (changed) out = changed;
+  });
+  return out;
+}
+
+export function unitsOf(s: GameState, db: Db, t: Target): (EnergyType | 'Any')[] {
+  return t.slot.energy.flatMap((e) => providesOf(s, db, t, e));
+}
+
+/** How many Energy (units) are attached, counting cards that provide more than one */
+export const energyCount = (s: GameState, db: Db, t: Target) => unitsOf(s, db, t).length;
+
+export function weaknessOf(s: GameState, db: Db, t: Target): TypeMod[] {
+  const printed = pokemonOf(s, db, t.slot).weaknesses ?? [];
+  let out = printed;
+  each(s, db, (q, p) => {
+    const changed = p.weakness?.(q, t, printed);
+    if (changed) out = changed;
+  });
+  return out;
+}
+
+export function costOf(s: GameState, db: Db, t: Target, attack: string): EnergyType[] {
+  const printed = pokemonOf(s, db, t.slot).attacks?.find((a) => a.name === attack)?.cost ?? [];
+  let out = printed;
+  each(s, db, (q, p) => {
+    const changed = p.cost?.(q, t, attack, printed);
+    if (changed) out = changed;
+  });
+  return out;
+}
+
+export function noConditions(s: GameState, db: Db, t: Target): boolean {
+  return sources(s, db).some((src) => src.passive.noConditions?.({ s, db, src }, t));
+}
+
+export function noEffects(s: GameState, db: Db, t: Target): boolean {
+  return sources(s, db).some((src) => src.passive.noEffects?.({ s, db, src }, t));
+}

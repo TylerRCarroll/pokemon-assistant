@@ -1,0 +1,359 @@
+// Turning attack text into a program. Each sentence has to match a known wording; if any sentence doesn't, the
+// whole attack is reported as not understood (the attack then only does its printed damage, and says so).
+import { baseDamage } from '../damage';
+import { pokemonOf } from '../cards';
+import { targetAt } from '../mods';
+import { inPlay } from '../zones';
+import { ACTIVE } from '../types';
+import type { Condition, SimCard } from '../types';
+import {
+  act,
+  attachCards,
+  basicEnergy,
+  card,
+  chooseCards,
+  chooseSpots,
+  damageChosen,
+  damageCounters,
+  damageTo,
+  deckOf,
+  discardEnergy,
+  drawCards,
+  energyOn,
+  flipCoins,
+  foe,
+  forceSwitchSteps,
+  gust,
+  heads,
+  inflict,
+  isEx,
+  lasting,
+  matching,
+  may,
+  me,
+  moveCards,
+  opp,
+  picked,
+  prizesTaken,
+  putCounters,
+  self,
+  selfEnergy,
+  selfSlot,
+  shuffleDeck,
+  stopIf,
+  switchSteps,
+  when,
+  yes,
+} from './ops';
+import type { Ctx, Step } from './registry';
+import { log } from '../zones';
+
+const TYPES = 'Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Metal|Fairy|Dragon|Colorless';
+const SYMBOLS: Record<string, string> = { G: 'Grass', R: 'Fire', W: 'Water', L: 'Lightning', P: 'Psychic', F: 'Fighting', D: 'Darkness', M: 'Metal', Y: 'Fairy', N: 'Dragon', C: 'Colorless' };
+const WORDS: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+const n = (x: string) => WORDS[x.toLowerCase()] ?? Number(x);
+
+/** Clean card text: energy symbols to words, no reminder text, straight quotes */
+export function normalize(text: string): string {
+  return text
+    .replace(/<span[^>]*>([^<]*)<\/span>/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\{([A-Z])\}/g, (_m, c: string) => SYMBOLS[c] ?? c)
+    .replace(/[‘’]/g, "'")
+    .replace(/\s*\((?:Don't apply|Your opponent chooses|before applying|after applying|You can't|This counts|Pokémon ex)[^)]*\)/g, '')
+    .replace(/\s+\./g, '.')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** What an attack does, worked out sentence by sentence */
+interface Plan {
+  /** steps before the damage (coin flips, choices) */
+  pre: Step[];
+  /** the damage to the Active Pokémon: printed base, extra, or a replacement */
+  amount: (ctx: Ctx) => number;
+  /** damage goes to a chosen Pokémon instead of the Active */
+  target?: 'chosenAny' | 'chosenBench';
+  typeMods: boolean;
+  modifiers: boolean;
+  post: Step[];
+}
+
+type Rule = [RegExp, (m: RegExpExecArray, plan: Plan, printed: number) => void];
+
+/** "for each ..." counters */
+function counter(what: string): ((ctx: Ctx) => number) | undefined {
+  const w = what.replace(/\.$/, '').trim();
+  let m: RegExpExecArray | null;
+  if (/^Energy attached to this Pokémon$/.test(w)) return (ctx) => energyOn(ctx, self(ctx));
+  if ((m = new RegExp(`^(${TYPES}) Energy attached to this Pokémon$`).exec(w))) {
+    const t = m[1];
+    return (ctx) => selfEnergy(ctx).filter((u) => card(ctx, u).provides?.some((x) => x === t || x === 'Any')).length;
+  }
+  if (/^Energy attached to your opponent's Active Pokémon$/.test(w)) return (ctx) => energyOn(ctx, targetAt(ctx.s, foe(ctx), ACTIVE));
+  if (/^Energy attached to all of your Pokémon$/.test(w)) return (ctx) => inPlay(ctx.s, ctx.f.player).reduce((k, x) => k + energyOn(ctx, { ...x, owner: ctx.f.player }), 0);
+  if (/^damage counter on this Pokémon$/.test(w)) return (ctx) => damageCounters(self(ctx));
+  if (/^damage counter on your opponent's Active Pokémon$/.test(w)) return (ctx) => damageCounters(targetAt(ctx.s, foe(ctx), ACTIVE));
+  if (/^of your Benched Pokémon$/.test(w)) return (ctx) => me(ctx).bench.length;
+  if (/^of your opponent's Benched Pokémon$/.test(w)) return (ctx) => opp(ctx).bench.length;
+  if (/^Benched Pokémon \(both yours and your opponent's\)$/.test(w)) return (ctx) => me(ctx).bench.length + opp(ctx).bench.length;
+  if (/^Prize card your opponent has taken$/.test(w)) return (ctx) => prizesTaken(ctx, 'opp');
+  if (/^Prize card you have taken$/.test(w)) return (ctx) => prizesTaken(ctx, 'me');
+  if (/^of your Basic Pokémon in play$/.test(w)) return (ctx) => inPlay(ctx.s, ctx.f.player).filter((x) => pokemonOf(ctx.s, ctx.db, x.slot).stage === 'Basic' && x.slot.stack.length === 1).length;
+  if (/^of your Pokémon in play$/.test(w)) return (ctx) => inPlay(ctx.s, ctx.f.player).length;
+  if (/^of your opponent's Pokémon in play$/.test(w)) return (ctx) => inPlay(ctx.s, foe(ctx)).length;
+  if (/^card in your hand$/.test(w)) return (ctx) => me(ctx).hand.length;
+  if (/^card in your opponent's hand$/.test(w)) return (ctx) => opp(ctx).hand.length;
+  if ((m = /^(.+) in your discard pile$/.exec(w))) {
+    const test = cardTest(m[1].replace(/ cards?$/, ''));
+    if (test) return (ctx) => me(ctx).discard.filter((u) => test(card(ctx, u))).length;
+  }
+  return undefined;
+}
+
+/** "Basic Fire Energy", "Pokémon", "Basic Pokémon", "Fire Pokémon", "Trainer", "Supporter" */
+function cardTest(what: string): ((c: SimCard) => boolean) | undefined {
+  let m: RegExpExecArray | null;
+  const w = what.replace(/ cards?$/, '').trim();
+  if ((m = new RegExp(`^Basic (?:(${TYPES}) )?Energy$`).exec(w))) return basicEnergy(m[1]);
+  if (/^Energy$/.test(w)) return (c) => c.category === 'Energy';
+  if ((m = new RegExp(`^(Basic |Evolution )?(?:(${TYPES}) )?Pokémon$`).exec(w))) {
+    const [, stage, type] = m;
+    return (c) => c.category === 'Pokemon' && (!type || !!c.types?.includes(type as never)) && (!stage || (stage === 'Basic ' ? c.stage === 'Basic' : c.stage !== 'Basic'));
+  }
+  if (/^Trainer$/.test(w)) return (c) => c.category === 'Trainer';
+  if (/^card$/.test(w)) return () => true;
+  if (/^(Item|Supporter|Stadium|Pokémon Tool)$/.test(w)) return (c) => c.trainerType === (w === 'Pokémon Tool' ? 'Tool' : w);
+  return undefined;
+}
+
+const COND = 'Asleep|Burned|Confused|Paralyzed|Poisoned';
+const cond = (s: string) => s.toLowerCase() as Condition;
+const conds = (s: string) => s.split(/ and |, /).map(cond);
+
+const RULES: Rule[] = [
+  // Special Conditions
+  [new RegExp(`^Your opponent's Active Pokémon is now (${COND})(?:(?:,| and) (${COND}))?(?: and (${COND}))?\\.`), (m, p) => p.post.push(inflict(...[m[1], m[2], m[3]].filter(Boolean).map(cond)))],
+  [
+    new RegExp(`^Flip a coin\\. If heads, your opponent's Active Pokémon is now ((?:${COND})(?: and (?:${COND}))?)\\.(?: If tails, (?:it|your opponent's Active Pokémon) is now ((?:${COND})(?: and (?:${COND}))?)\\.)?`),
+    (m, p) => {
+      p.pre.push(flipCoins('c', 1));
+      p.post.push(when((ctx) => heads(ctx, 'c') > 0, inflict(...conds(m[1]))));
+      if (m[2]) p.post.push(when((ctx) => heads(ctx, 'c') === 0, inflict(...conds(m[2]))));
+    },
+  ],
+  // coins
+  [/^Flip a coin\. If tails, this attack does nothing\./, (_m, p) => (p.pre.push(flipCoins('c', 1), stopIf((ctx) => heads(ctx, 'c') === 0)))],
+  [/^Flip a coin\. If heads, this attack does (\d+) more damage\./, (m, p) => {
+    p.pre.push(flipCoins('c', 1));
+    const base = p.amount;
+    p.amount = (ctx) => base(ctx) + (heads(ctx, 'c') ? Number(m[1]) : 0);
+  }],
+  [/^Flip (\w+) coins\. This attack does (\d+) (more )?damage for each heads\./, (m, p, printed) => {
+    p.pre.push(flipCoins('c', n(m[1])));
+    p.amount = m[3] ? (ctx) => printed + Number(m[2]) * heads(ctx, 'c') : (ctx) => Number(m[2]) * heads(ctx, 'c');
+  }],
+  [/^Flip a coin until you get tails\. This attack does (\d+) (more )?damage for each heads\./, (m, p, printed) => {
+    p.pre.push(flipCoins('c', 'tails'));
+    p.amount = m[2] ? (ctx) => printed + Number(m[1]) * heads(ctx, 'c') : (ctx) => Number(m[1]) * heads(ctx, 'c');
+  }],
+  [/^Flip a coin\. If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon\./, (_m, p) => {
+    p.pre.push(flipCoins('p', 1));
+    p.post.push(when((ctx) => heads(ctx, 'p') > 0, lasting('protect', 'oppNextTurn', 'self')));
+  }],
+  // "for each"
+  [/^This attack does (\d+) (more )?damage for each (.+?)\.(?=\s|$)/, (m, p, printed) => {
+    const count = counter(m[3]);
+    if (!count) throw new Error('count');
+    p.amount = m[2] ? (ctx) => printed + Number(m[1]) * count(ctx) : (ctx) => Number(m[1]) * count(ctx);
+  }],
+  // conditional extra damage
+  [/^If your opponent's Active Pokémon is a Pokémon ex, this attack does (\d+) more damage\./, (m, p) => more(p, Number(m[1]), (ctx) => {
+    const t = targetAt(ctx.s, foe(ctx), ACTIVE);
+    return !!t && isEx(pokemonOf(ctx.s, ctx.db, t.slot));
+  })],
+  [/^If your opponent's Active Pokémon (?:already )?has (?:any )?damage counters on it, this attack does (\d+) more damage\./, (m, p) => more(p, Number(m[1]), (ctx) => (targetAt(ctx.s, foe(ctx), ACTIVE)?.slot.damage ?? 0) > 0)],
+  [/^If this Pokémon has (?:any )?damage counters on it, this attack does (\d+) more damage\./, (m, p) => more(p, Number(m[1]), (ctx) => (selfSlot(ctx)?.damage ?? 0) > 0)],
+  [new RegExp(`^If your opponent's Active Pokémon is (${COND}), this attack does (\\d+) more damage\\.`), (m, p) => more(p, Number(m[2]), (ctx) => !!targetAt(ctx.s, foe(ctx), ACTIVE)?.slot.conditions.includes(cond(m[1])))],
+  [/^If you have exactly (\d+) Prize cards? remaining, this attack does (\d+) more damage\./, (m, p) => more(p, Number(m[2]), (ctx) => me(ctx).prizes.length === Number(m[1]))],
+  // damage rules
+  [/^This attack's damage isn't affected by Weakness or Resistance\./, (_m, p) => (p.typeMods = false)],
+  [/^This attack's damage isn't affected by Weakness, Resistance, or any other effects on your opponent's Active Pokémon\./, (_m, p) => ((p.typeMods = false), (p.modifiers = false))],
+  [/^This attack's damage isn't affected by any effects on your opponent's Active Pokémon\./, (_m, p) => (p.modifiers = false)],
+  [/^This attack does (\d+) damage to 1 of your opponent's Pokémon\./, (m, p) => ((p.target = 'chosenAny'), (p.amount = () => Number(m[1])))],
+  [/^This attack does (\d+) damage to 1 of your opponent's Benched Pokémon\./, (m, p) => ((p.target = 'chosenBench'), (p.amount = () => Number(m[1])))],
+  // lasting
+  [/^During your next turn, this Pokémon can't attack\./, (_m, p) => p.post.push(lasting('cantAttack', 'myNextTurn', 'self'))],
+  [/^During your next turn, this Pokémon can't use (.+?)\./, (m, p) => p.post.push(lasting(`cantUse:${m[1]}`, 'myNextTurn', 'self'))],
+  [/^During your opponent's next turn, the Defending Pokémon can't retreat\./, (_m, p) => p.post.push(lasting('cantRetreat', 'oppNextTurn', 'defender'))],
+  [/^During your opponent's next turn, the Defending Pokémon can't attack\./, (_m, p) => p.post.push(lasting('cantAttack', 'oppNextTurn', 'defender'))],
+  [/^During your opponent's next turn, this Pokémon takes (\d+) less damage from attacks(?: \(after applying Weakness and Resistance\))?\./, (m, p) => p.post.push(lasting('reduce', 'oppNextTurn', 'self', Number(m[1])))],
+  [/^During your opponent's next turn, prevent all damage (?:from and effects of attacks )?done to this Pokémon(?: by attacks)?\./, (_m, p) => p.post.push(lasting('protect', 'oppNextTurn', 'self'))],
+  [/^During your opponent's next turn, attacks used by the Defending Pokémon do (\d+) less damage(?: \(before applying Weakness and Resistance\))?\./, (m, p) => p.post.push(lasting('weaken', 'oppNextTurn', 'defender', Number(m[1])))],
+  [/^During your opponent's next turn, they can't play any Item cards from their hand\./, (_m, p) => p.post.push(lasting('noItems', 'oppNextTurn', 'opponent'))],
+  // energy
+  [new RegExp(`^Discard (an|a|\\d+|all) (?:(${TYPES}) )?Energy (?:cards? )?from this Pokémon\\.`), (m, p) => {
+    const type = m[2];
+    p.post.push(
+      act((ctx) => {
+        const list = selfEnergy(ctx, type ? (c) => !!c.provides?.some((x) => x === type || x === 'Any') : undefined);
+        ctx.f.vars.lose = m[1] === 'all' ? list : list.slice(0, n(m[1]));
+      }),
+      discardEnergy('lose'),
+    );
+  }],
+  [new RegExp(`^Attach (a|up to \\d+|\\d+) (Basic (?:(?:${TYPES}) )?Energy) cards? from your (discard pile|hand|deck) to (this Pokémon|1 of your (?:Benched )?Pokémon)\\.(?: Then, shuffle your deck\\.)?`), (m, p) => {
+    const test = cardTest(m[2])!;
+    const from = ({ 'discard pile': 'discard', hand: 'hand', deck: 'deck' } as const)[m[3] as 'hand' | 'deck' | 'discard pile'];
+    const max = n(m[1].replace('up to ', ''));
+    const bench = m[4].includes('Benched');
+    p.post.push(
+      chooseCards('e', matching((ctx) => me(ctx)[from], test), { title: `Attach ${m[2]}`, max, min: m[1].startsWith('up to') ? 0 : 1, seen: from === 'deck' ? deckOf : undefined }),
+      m[4] === 'this Pokémon' ? attachCards('e', from, 'self') : chooseSpots('to', 'me', { title: 'Attach it to', filter: bench ? (_c, t) => t.spot !== ACTIVE : undefined }),
+      ...(m[4] === 'this Pokémon' ? [] : [attachCards('e', from, 'to')]),
+      ...(from === 'deck' ? [shuffleDeck] : []),
+    );
+  }],
+  // healing and recoil
+  [/^Heal (\d+) damage from this Pokémon\./, (m, p) => p.post.push(act((ctx) => selfSlot(ctx) && (selfSlot(ctx)!.damage = Math.max(0, selfSlot(ctx)!.damage - Number(m[1])))))],
+  [/^Heal from this Pokémon the same amount of damage you did to your opponent's Active Pokémon\./, (_m, p) => p.post.push(act((ctx) => selfSlot(ctx) && (selfSlot(ctx)!.damage = Math.max(0, selfSlot(ctx)!.damage - ((ctx.f.vars.done as number) ?? 0)))))],
+  [/^This Pokémon also does (\d+) damage to itself\./, (m, p) => p.post.push(act((ctx) => selfSlot(ctx) && (selfSlot(ctx)!.damage += Number(m[1]))))],
+  // Bench damage
+  [/^This attack also does (\d+) damage to (\d+|1) of your opponent's Benched Pokémon\./, (m, p) => {
+    p.post.push(chooseSpots('b', 'opp', { title: `Do ${m[1]} damage to`, min: n(m[2]), max: n(m[2]), filter: (_c, t) => t.spot !== ACTIVE }), damageChosen('b', Number(m[1])));
+  }],
+  [/^This attack also does (\d+) damage to each of your opponent's Benched Pokémon\./, (m, p) => p.post.push(act((ctx) => opp(ctx).bench.forEach((_b, i) => damageTo(ctx, foe(ctx), i, Number(m[1])))))],
+  [/^This attack also does (\d+) damage to each Benched Pokémon \(both yours and your opponent's\)\./, (m, p) =>
+    p.post.push(act((ctx) => {
+      opp(ctx).bench.forEach((_b, i) => damageTo(ctx, foe(ctx), i, Number(m[1])));
+      me(ctx).bench.forEach((b) => (b.damage += Number(m[1])));
+    }))],
+  [/^This attack also does (\d+) damage to 1 of your Pokémon\./, (m, p) => p.post.push(chooseSpots('own', 'me', { title: `Do ${m[1]} damage to` }), act((ctx) => {
+    const t = targetAt(ctx.s, ctx.f.player, picked(ctx, 'own')[0] ?? -2);
+    if (t) t.slot.damage += Number(m[1]);
+  }))],
+  [/^This attack also does (\d+) damage to 1 of your Benched Pokémon\./, (m, p) => p.post.push(chooseSpots('own', 'me', { title: `Do ${m[1]} damage to`, filter: (_c, t) => t.spot !== ACTIVE }), act((ctx) => {
+    const t = targetAt(ctx.s, ctx.f.player, picked(ctx, 'own')[0] ?? -2);
+    if (t) t.slot.damage += Number(m[1]);
+  }))],
+  // damage counters
+  [/^Put (\d+) damage counters? on your opponent's Active Pokémon\./, (m, p) => p.post.push(act((ctx) => putCounters(ctx, foe(ctx), ACTIVE, Number(m[1]))))],
+  [/^Put (\d+) damage counters? on 1 of your opponent's (Benched )?Pokémon\./, (m, p) => p.post.push(
+    chooseSpots('pc', 'opp', { title: `Put ${m[1]} damage counters on`, filter: m[2] ? (_c, t) => t.spot !== ACTIVE : undefined }),
+    act((ctx) => putCounters(ctx, foe(ctx), picked(ctx, 'pc')[0] ?? -2, Number(m[1]))),
+  )],
+  // cards
+  [/^Draw (a|\d+|\w+) cards?\./, (m, p) => p.post.push(drawCards(n(m[1])))],
+  [/^Discard the top (\d+|a) cards? of your opponent's deck\./, (m, p) => p.post.push(act((ctx) => opp(ctx).discard.push(...opp(ctx).deck.splice(0, n(m[1])))))],
+  [/^Discard the top (\d+|a) cards? of your deck\./, (m, p) => p.post.push(act((ctx) => me(ctx).discard.push(...me(ctx).deck.splice(0, n(m[1])))))],
+  [/^(?:You may search|Search) your deck for (a|an|up to \d+|\d+) (.+?) and put (?:it|them) (into your hand|onto your Bench)\. Then, shuffle your deck\./, (m, p) => {
+    const test = cardTest(m[2].replace(/,? reveal (?:it|them)$/, ''));
+    if (!test) throw new Error('search');
+    const max = n(m[1].replace('up to ', ''));
+    const bench = m[3] === 'onto your Bench';
+    p.post.push(
+      chooseCards('s', matching(deckOf, test), { title: `Choose ${m[1]} ${m[2]}`, max: bench ? (ctx) => Math.min(max, 5 - me(ctx).bench.length) : max, seen: deckOf }),
+      moveCards('s', 'deck', bench ? 'bench' : 'hand'),
+      shuffleDeck,
+    );
+  }],
+  [/^Put up to (\d+) (.+?) from your discard pile into your hand\./, (m, p) => {
+    const test = cardTest(m[2]);
+    if (!test) throw new Error('recover');
+    p.post.push(chooseCards('r', matching((ctx) => me(ctx).discard, test), { title: `Choose up to ${m[1]}`, max: Number(m[1]) }), moveCards('r', 'discard', 'hand'));
+  }],
+  [/^(?:You may search|Search) your deck for (a|an|up to \d+|\d+) (.+?), reveal (?:it|them), and put (?:it|them) into your hand\. Then, shuffle your deck\./, (m, p) => {
+    const test = cardTest(m[2]);
+    if (!test) throw new Error('search');
+    p.post.push(chooseCards('s', matching(deckOf, test), { title: `Choose ${m[1]} ${m[2]}`, max: n(m[1].replace('up to ', '')), seen: deckOf }), moveCards('s', 'deck', 'hand'), shuffleDeck);
+  }],
+  [/^Put (a|an) (.+?) from your discard pile into your hand\./, (m, p) => {
+    const test = cardTest(m[2]);
+    if (!test) throw new Error('recover');
+    p.post.push(chooseCards('r', matching((ctx) => me(ctx).discard, test), { title: `Choose ${m[1]} ${m[2]}` }), moveCards('r', 'discard', 'hand'));
+  }],
+  [/^Place (\d+) damage counters? on your opponent's Active Pokémon\./, (m, p) => p.post.push(act((ctx) => putCounters(ctx, foe(ctx), ACTIVE, Number(m[1]))))],
+  [/^Place (\d+) damage counters? on 1 of your opponent's (Benched )?Pokémon\./, (m, p) => p.post.push(
+    chooseSpots('pc', 'opp', { title: `Put ${m[1]} damage counters on`, filter: m[2] ? (_c, t) => t.spot !== ACTIVE : undefined }),
+    act((ctx) => putCounters(ctx, foe(ctx), picked(ctx, 'pc')[0] ?? -2, Number(m[1]))),
+  )],
+  [/^Flip a coin\. If heads, discard an Energy from your opponent's Active Pokémon\./, (_m, p) => {
+    p.pre.push(flipCoins('h', 1));
+    p.post.push(
+      when(
+        (ctx) => heads(ctx, 'h') > 0 && (opp(ctx).active?.energy.length ?? 0) > 0,
+        chooseCards('oe', (ctx) => opp(ctx).active?.energy ?? [], { title: 'Discard an Energy', min: 1 }),
+        discardEnergy('oe'),
+      ),
+    );
+  }],
+  [/^Discard an Energy from your opponent's Active Pokémon\./, (_m, p) =>
+    p.post.push(when((ctx) => (opp(ctx).active?.energy.length ?? 0) > 0, chooseCards('oe', (ctx) => opp(ctx).active?.energy ?? [], { title: 'Discard an Energy', min: 1 }), discardEnergy('oe')))],
+  [/^(?:You may draw|Draw) cards until you have (\d+) cards in your hand\./, (m, p) => p.post.push(drawCards((ctx) => Math.max(0, Number(m[1]) - me(ctx).hand.length)))],
+  [/^If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon\./, (_m, p) =>
+    p.post.push(when((ctx) => heads(ctx, 'c') > 0, lasting('protect', 'oppNextTurn', 'self')))],
+  [/^This attack does (\d+) damage to (\d+) of your opponent's Pokémon\./, (m, p) => {
+    p.amount = () => 0;
+    p.post.push(chooseSpots('multi', 'opp', { title: `Do ${m[1]} damage to ${m[2]} Pokémon`, min: Number(m[2]), max: Number(m[2]) }), damageChosen('multi', Number(m[1])));
+  }],
+  [/^This attack's damage isn't affected by Weakness or Resistance, or by any effects on your opponent's Active Pokémon\./, (_m, p) => ((p.typeMods = false), (p.modifiers = false))],
+  [/^If a Stadium is in play, this attack does (\d+) more damage\. Then, discard that Stadium\./, (m, p) => {
+    more(p, Number(m[1]), (ctx) => !!ctx.s.stadium);
+    p.post.push(act((ctx) => {
+      const st = ctx.s.stadium;
+      if (!st) return;
+      ctx.s.players[st.owner].discard.push(st.uid);
+      ctx.s.stadium = undefined;
+    }));
+  }],
+  // switching
+  [/^Switch this Pokémon with 1 of your Benched Pokémon\./, (_m, p) => p.post.push(...switchSteps())],
+  [/^You may switch this Pokémon with 1 of your Benched Pokémon\./, (_m, p) =>
+    p.post.push(when((ctx) => me(ctx).bench.length > 0, may('sw', 'Switch with a Benched Pokémon?')), when((ctx) => yes(ctx, 'sw'), ...switchSteps()))],
+  [/^Switch out your opponent's Active Pokémon to the Bench\./, (_m, p) => p.post.push(...forceSwitchSteps())],
+  [/^Switch in 1 of your opponent's Benched Pokémon to the Active Spot\./, (_m, p) =>
+    p.pre.push(chooseSpots('g', 'opp', { title: 'Switch in', filter: (_c, t) => t.spot !== ACTIVE }), gust('g'))],
+];
+
+function more(p: Plan, extra: number, test: (ctx: Ctx) => boolean) {
+  const base = p.amount;
+  p.amount = (ctx) => base(ctx) + (test(ctx) ? extra : 0);
+}
+
+/** A program for an attack's text, or undefined when some sentence isn't understood */
+export function compileAttack(text: string | undefined, printed: string | undefined): Step[] | undefined {
+  const base = baseDamage(printed);
+  const plan: Plan = { pre: [], amount: () => base, typeMods: true, modifiers: true, post: [] };
+  let rest = normalize(text ?? '');
+  try {
+    while (rest) {
+      const rule = RULES.find(([re]) => re.test(rest));
+      if (!rule) return undefined;
+      const m = rule[0].exec(rest)!;
+      rule[1](m, plan, base);
+      rest = rest.slice(m[0].length).trim();
+    }
+  } catch {
+    return undefined;
+  }
+  const hit: Step = (ctx) => {
+    const amount = plan.amount(ctx);
+    if (plan.target) return 'next';
+    if (amount > 0) {
+      const done = damageTo(ctx, foe(ctx), ACTIVE, amount, { typeMods: plan.typeMods, modifiers: plan.modifiers });
+      ctx.f.vars.done = done;
+      log(ctx.s, `It did ${done} damage.`, ctx.f.player);
+    }
+    return 'next';
+  };
+  const chosen: Step[] = plan.target
+    ? [
+        chooseSpots('dt', 'opp', { title: `Do ${base || ''} damage to`, filter: plan.target === 'chosenBench' ? (_c, t) => t.spot !== ACTIVE : undefined }),
+        damageChosen('dt', (ctx) => plan.amount(ctx)),
+      ]
+    : [];
+  return [...plan.pre, hit, ...chosen, ...plan.post];
+}
+
+/** Whether an attack is understood: no text, or text the compiler can read */
+export const understood = (text: string | undefined) => !text?.trim() || !!compileAttack(text, '0');

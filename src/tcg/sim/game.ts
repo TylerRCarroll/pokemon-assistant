@@ -1,9 +1,14 @@
 // The rules of a Pokémon TCG game: setup, turns, attacks, knockouts, Special Conditions and winning.
 // newGame() deals; legalActions() lists what the player to act may do; apply() does one action, changing the state.
-import './effects/cards';
-import { cardOf, energyUnits, isBasicPokemon, pays, pokemonOf, retreatEnergy, top } from './cards';
+import './effects/trainers';
+import './effects/pokemon';
+import './effects/energy';
+import './effects/extras';
+import { cardOf, isBasicPokemon, pays, pokemonOf, retreatEnergy, top } from './cards';
+import { abilityOff, costOf, maxHp, noConditions, providesOf, retreatCostOf, sources, targetAt, unitsOf } from './mods';
 import { effectsOf, programName, type AbilityEffect, type Step } from './effects/registry';
-import { printedDamage } from './effects/ops';
+import { answered, printedDamage } from './effects/ops';
+import { compileAttack } from './effects/compile';
 import { flip, shuffle } from './rng';
 import {
   benchFromHand,
@@ -87,7 +92,9 @@ export function canAttack(s: GameState, db: Db, index: number): boolean {
   if (slot.conditions.includes('asleep') || slot.conditions.includes('paralyzed')) return false;
   if (s.lasting.some((l) => l.kind === 'cantAttack' && l.player === s.current && l.target === slot.stack[0])) return false;
   const attack = pokemonOf(s, db, slot).attacks?.[index];
-  return !!attack && pays(energyUnits(s, db, slot), attack.cost);
+  if (attack && s.lasting.some((l) => l.kind === `cantUse:${attack.name}` && l.player === s.current && l.target === slot.stack[0])) return false;
+  const t = { slot, owner: s.current, spot: ACTIVE };
+  return !!attack && pays(unitsOf(s, db, t), costOf(s, db, t, attack.name));
 }
 
 export function canPlayTrainer(s: GameState, db: Db, uid: Uid, spot?: Spot): boolean {
@@ -97,6 +104,7 @@ export function canPlayTrainer(s: GameState, db: Db, uid: Uid, spot?: Spot): boo
   // tools need no program to be played; everything else does
   if (!effects && c.trainerType !== 'Tool') return false;
   if (c.trainerType === 'Supporter' && (s.flags.supporter || s.turn === 1)) return false;
+  if (c.trainerType === 'Item' && s.lasting.some((l) => l.kind === 'noItems' && l.player === s.current)) return false;
   if (c.trainerType === 'Stadium') {
     if (s.flags.stadium) return false;
     if (s.stadium && cardOf(s, db, s.stadium.uid).name === c.name) return false;
@@ -144,13 +152,26 @@ export function legalActions(s: GameState, db: Db): Action[] {
       for (const spot of spots) if (canPlayTrainer(s, db, uid, spot)) once(`tool ${c.id} ${spot}`, { type: 'trainer', card: uid, spot });
     } else if (canPlayTrainer(s, db, uid)) once(`trainer ${c.id}`, { type: 'trainer', card: uid });
   }
+  for (const uid of p.hand) {
+    const c = cardOf(s, db, uid);
+    if (c.category !== 'Pokemon' || seen.has(`hand ${c.id}`)) continue;
+    const fx = effectsOf(c.name)?.abilities ?? {};
+    for (const a of c.abilities ?? []) {
+      const e = fx[a.name];
+      if (e?.fromHand && !(e.oncePerName && s.flags.used.includes(`name:${a.name}`)) && e.fromHand(s, db, me, uid)) once(`hand ${c.id}`, { type: 'handAbility', card: uid });
+    }
+  }
+  if (s.stadium && !s.flags.used.includes('stadium')) {
+    const use = effectsOf(cardOf(s, db, s.stadium.uid).name)?.stadium;
+    if (use && (use.canUse?.(s, db, me) ?? true)) out.push({ type: 'stadium' });
+  }
   for (const { slot, spot } of inPlay(s, me)) {
     const abilities = effectsOf(pokemonOf(s, db, slot).name)?.abilities ?? {};
     (pokemonOf(s, db, slot).abilities ?? []).forEach((a, index) => {
       if (canUseAbility(s, db, spot, index, abilities[a.name])) out.push({ type: 'ability', spot, index });
     });
   }
-  if (p.active && !s.flags.retreated && p.bench.length && !p.active.conditions.some((c) => c === 'asleep' || c === 'paralyzed')) {
+  if (p.active && !s.flags.retreated && p.bench.length && canRetreat(s, me)) {
     const energy = retreatEnergy(s, db, p.active, retreatCost(s, db, me));
     if (energy) p.bench.forEach((_, to) => out.push({ type: 'retreat', to, energy }));
   }
@@ -166,13 +187,22 @@ function canUseAbility(s: GameState, db: Db, spot: Spot, index: number, effect?:
   const slot = slotAt(s, s.current, spot);
   if (!slot) return false;
   if (effect.once !== false && s.flags.used.includes(`${top(slot)}:${index}`)) return false;
+  const name = pokemonOf(s, db, slot).abilities?.[index]?.name ?? '';
+  if (effect.oncePerName && s.flags.used.includes(`name:${name}`)) return false;
+  if (abilityOff(s, db, { slot, owner: s.current, spot }, name)) return false;
   return effect.canUse?.(s, db, s.current, spot) ?? true;
+}
+
+function canRetreat(s: GameState, player: Player): boolean {
+  const slot = s.players[player].active;
+  if (!slot || slot.conditions.some((c) => c === 'asleep' || c === 'paralyzed')) return false;
+  return !s.lasting.some((l) => l.kind === 'cantRetreat' && l.player === player && l.target === slot.stack[0]);
 }
 const abilityOf = (name: string, ability: string) => effectsOf(name)?.abilities?.[ability];
 
 export function retreatCost(s: GameState, db: Db, player: Player): number {
-  const slot = s.players[player].active;
-  return slot ? (pokemonOf(s, db, slot).retreat ?? 0) : 0;
+  const t = targetAt(s, player, ACTIVE);
+  return t ? retreatCostOf(s, db, t) : 0;
 }
 
 function setupActions(s: GameState, db: Db): Action[] {
@@ -193,6 +223,7 @@ function setupActions(s: GameState, db: Db): Action[] {
 /** Answers to a prompt. Copies of a card count once, and big choices are capped, to keep the list searchable */
 function promptActions(s: GameState, db: Db, q: Prompt): Action[] {
   if (q.kind === 'promote') return s.players[q.player].bench.map((_, to) => ({ type: 'promote', player: q.player, to }));
+  if (q.from === 'options') return q.options.map((o) => ({ type: 'choose', player: q.player, picks: [o] }));
   const groups = new Map<string, number[]>();
   for (const o of q.options) {
     const key = q.from === 'cards' ? s.cards[o] : String(o);
@@ -237,7 +268,7 @@ export function apply(s: GameState, db: Db, a: Action): void {
       if (!p.hand.includes(a.card) || !isBasicPokemon(c) || p.bench.length >= 5) illegal(`can't bench ${c.name}`);
       benchFromHand(s, me, a.card);
       log(s, `Put ${c.name} on the Bench.`, me);
-      return;
+      return benched(s, db, me, p.bench.length - 1);
     }
     case 'evolve': {
       if (!p.hand.includes(a.card) || !canEvolve(s, db, a.card, a.spot)) illegal(`can't evolve into ${nameOf(s, db, a.card)}`);
@@ -247,6 +278,7 @@ export function apply(s: GameState, db: Db, a: Action): void {
       slot.stack.push(a.card);
       slot.conditions = [];
       slot.since = s.turn;
+      slot.evolved = s.turn;
       log(s, `Evolved ${from} into ${nameOf(s, db, a.card)}.`, me);
       return;
     }
@@ -257,6 +289,8 @@ export function apply(s: GameState, db: Db, a: Action): void {
       slot!.energy.push(a.card);
       s.flags.energy = true;
       log(s, `Attached ${nameOf(s, db, a.card)} to ${pokemonOf(s, db, slot!).name}.`, me);
+      const name = nameOf(s, db, a.card);
+      if (effectsOf(name)?.attach?.length) run(s, db, { program: programName('attach', name), pc: 0, player: me, source: a.card, spot: a.spot, vars: {} });
       return;
     }
     case 'trainer':
@@ -267,10 +301,24 @@ export function apply(s: GameState, db: Db, a: Action): void {
       return activateAbility(s, db, a.spot, a.index);
     case 'attack':
       return attack(s, db, a.index);
+    case 'handAbility':
+      return handAbility(s, db, a.card);
+    case 'stadium':
+      return stadiumAction(s, db);
     case 'end':
       log(s, 'Ended their turn.', me);
       return endTurn(s, db);
   }
+}
+
+/** A Pokémon was played from the hand onto the Bench: mark it (for "when you play this Pokémon" Abilities) and tell the passives */
+function benched(s: GameState, db: Db, player: Player, index: number): void {
+  const slot = s.players[player].bench[index];
+  slot.played = s.turn;
+  const t = { slot, owner: player, spot: index };
+  for (const src of sources(s, db)) src.passive.benched?.({ s, db, src }, t);
+  knockouts(s, db);
+  advance(s, db);
 }
 
 function setup(s: GameState, db: Db, a: Extract<Action, { type: 'setup' }>): void {
@@ -317,6 +365,7 @@ function over(s: GameState, winner: Player | 'draw', reason: string): void {
 }
 
 function endTurn(s: GameState, db: Db): void {
+  for (const src of sources(s, db)) if (src.owner === s.current) src.passive.endTurn?.({ s, db, src });
   s.next = 'checkup';
   advance(s, db);
 }
@@ -342,6 +391,7 @@ function checkup(s: GameState, db: Db): void {
   for (const pl of [s.current, other(s.current)]) {
     const slot = s.players[pl].active;
     if (!slot) continue;
+    if (noConditions(s, db, { slot, owner: pl, spot: ACTIVE })) slot.conditions = [];
     const name = pokemonOf(s, db, slot).name;
     if (slot.conditions.includes('poisoned')) slot.damage += 10;
     if (slot.conditions.includes('burned')) {
@@ -362,11 +412,16 @@ function knockouts(s: GameState, db: Db): void {
   for (const pl of [s.current, other(s.current)]) {
     for (const { slot, spot } of inPlay(s, pl).reverse()) {
       const card = pokemonOf(s, db, slot);
-      if (slot.damage < (card.hp ?? 10)) continue;
+      const t = { slot, owner: pl, spot };
+      if (slot.damage < maxHp(s, db, t)) continue;
+      let prizes = card.prizes ?? 1;
+      for (const src of sources(s, db)) prizes += src.passive.prizes?.({ s, db, src }, t) ?? 0;
+      if (s.current !== pl) for (const l of s.lasting) if (l.kind === 'extraPrize' && l.player === s.current && spot === ACTIVE) prizes += l.amount ?? 1;
       removeSlot(s, pl, spot);
       s.players[pl].discard.push(...slotCards(slot));
+      s.players[pl].lastKo = s.turn;
       const taker = s.players[other(pl)];
-      const n = Math.min(card.prizes ?? 1, taker.prizes.length);
+      const n = Math.min(Math.max(0, prizes), taker.prizes.length);
       taker.hand.push(...taker.prizes.splice(0, n));
       log(s, `${card.name} was Knocked Out. Their opponent took ${n} Prize card${n === 1 ? '' : 's'}.`, pl);
     }
@@ -405,7 +460,7 @@ function choose(s: GameState, db: Db, player: Player, picks: number[]): void {
   if (picks.length < prompt.min || picks.length > prompt.max || new Set(picks).size !== picks.length) illegal('wrong number of choices');
   if (picks.some((x) => !prompt.options.includes(x))) illegal('not one of the options');
   s.pending = undefined;
-  prompt.frame.vars.picks = picks;
+  answered(prompt.frame, picks);
   run(s, db, prompt.frame);
 }
 
@@ -432,9 +487,9 @@ function retreat(s: GameState, db: Db, to: number, energy: Uid[]): void {
   const p = s.players[me];
   const slot = p.active;
   if (!slot || s.flags.retreated || !p.bench[to]) illegal("can't retreat");
-  if (slot!.conditions.some((c) => c === 'asleep' || c === 'paralyzed')) illegal('Asleep or Paralyzed Pokémon can’t retreat');
+  if (!canRetreat(s, me)) illegal('this Pokémon can’t retreat');
   if (energy.some((e) => !slot!.energy.includes(e))) illegal('that Energy isn’t attached');
-  const units = energy.reduce((n, e) => n + (cardOf(s, db, e).provides?.length ?? 1), 0);
+  const units = energy.reduce((n, e) => n + providesOf(s, db, { slot: slot!, owner: me, spot: ACTIVE }, e).length, 0);
   if (units < retreatCost(s, db, me)) illegal('not enough Energy to retreat');
   for (const e of energy) removeFrom(slot!.energy, e);
   p.discard.push(...energy);
@@ -451,9 +506,31 @@ function activateAbility(s: GameState, db: Db, spot: Spot, index: number): void 
   const ability = card?.abilities?.[index];
   const effect = ability && abilityOf(card.name, ability.name);
   if (!slot || !ability || !canUseAbility(s, db, spot, index, effect)) illegal("can't use that Ability");
-  s.flags.used.push(`${top(slot!)}:${index}`);
+  s.flags.used.push(`${top(slot!)}:${index}`, `name:${ability!.name}`);
   log(s, `Used ${ability!.name}.`, me);
   run(s, db, { program: programName('ability', card!.name, ability!.name), pc: 0, player: me, source: top(slot!), spot, vars: { after: 'ability' } });
+}
+
+function handAbility(s: GameState, db: Db, uid: Uid): void {
+  const me = s.current;
+  const c = cardOf(s, db, uid);
+  const ability = (c.abilities ?? []).find((a) => effectsOf(c.name)?.abilities?.[a.name]?.fromHand);
+  const e = ability && effectsOf(c.name)?.abilities?.[ability.name];
+  if (!s.players[me].hand.includes(uid) || !ability || !e?.fromHand?.(s, db, me, uid) || (e.oncePerName && s.flags.used.includes(`name:${ability.name}`)))
+    illegal("can't use that Ability");
+  s.flags.used.push(`name:${ability!.name}`);
+  log(s, `Used ${ability!.name} from their hand.`, me);
+  run(s, db, { program: programName('ability', c.name, ability!.name), pc: 0, player: me, source: uid, vars: { after: 'ability' } });
+}
+
+function stadiumAction(s: GameState, db: Db): void {
+  const me = s.current;
+  const name = s.stadium && cardOf(s, db, s.stadium.uid).name;
+  const use = name ? effectsOf(name)?.stadium : undefined;
+  if (!use || s.flags.used.includes('stadium') || !(use.canUse?.(s, db, me) ?? true)) illegal("can't use the Stadium");
+  s.flags.used.push('stadium');
+  log(s, `Used ${name}.`, me);
+  run(s, db, { program: programName('stadium', name!), pc: 0, player: me, source: s.stadium!.uid, vars: {} });
 }
 
 function attack(s: GameState, db: Db, index: number): void {
@@ -479,11 +556,21 @@ function stepsOf(s: GameState, db: Db, f: Frame): Step[] {
   const effects = effectsOf(name);
   if (kind === 'trainer') return effects?.trainer?.steps ?? [];
   if (kind === 'ability') return effects?.abilities?.[key]?.steps ?? [];
+  if (kind === 'attach') return effects?.attach ?? [];
+  if (kind === 'stadium') return effects?.stadium?.steps ?? [];
   const written = effects?.attacks?.[key];
   if (written) return written;
-  const atk = cardOf(s, db, f.source).attacks?.find((a) => a.name === key);
-  return [printedDamage(atk?.damage)];
+  const card = cardOf(s, db, f.source);
+  const cacheKey = `${card.id}|${key}`;
+  let steps = compiled.get(cacheKey);
+  if (!steps) {
+    const atk = card.attacks?.find((a) => a.name === key);
+    steps = compileAttack(atk?.effect, atk?.damage) ?? [printedDamage(atk?.damage)];
+    compiled.set(cacheKey, steps);
+  }
+  return steps;
 }
+const compiled = new Map<string, Step[]>();
 
 /** Run an effect from where it's up to, until it finishes or waits on a choice */
 function run(s: GameState, db: Db, f: Frame): void {
@@ -496,7 +583,7 @@ function run(s: GameState, db: Db, f: Frame): void {
   }
   if (f.then) return run(s, db, f.then);
   knockouts(s, db);
-  if (f.vars.after === 'attack' && s.phase === 'play') s.next = 'checkup';
+  if ((f.vars.after === 'attack' || f.vars.endTurn) && s.phase === 'play') s.next = 'checkup';
   advance(s, db);
 }
 
