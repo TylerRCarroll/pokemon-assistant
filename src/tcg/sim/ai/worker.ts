@@ -1,4 +1,5 @@
 // A background thread for the TCG AI, so thinking doesn't freeze the page
+import { prepare } from '../effects/compileCard';
 import { casualMove, smartMove, think, type Level, type Thought } from './players';
 import type { Action, Db, GameState } from '../types';
 
@@ -17,6 +18,8 @@ self.onmessage = (e: MessageEvent<AiRequest>) => {
   try {
     if (m.kind === 'init') {
       db = m.db;
+      // compiled card effects live in each thread's own registry
+      prepare(db);
       return post({ id: m.id });
     }
     const r = { rng: m.seed };

@@ -20,6 +20,8 @@ export interface SimCard {
   /** Prize cards the opponent takes for knocking it out (1, 2 for ex/V, 3 for VMAX and Mega ex) */
   prizes?: number;
   ruleBox?: boolean;
+  /** ex, EX, GX, V, VMAX, VSTAR... for "Pokémon V" and the like */
+  suffix?: string;
   /** a Tera Pokémon (from data-src/tcg/tera.json): no damage from attacks while on the Bench */
   tera?: boolean;
   // Trainer
@@ -159,6 +161,10 @@ export interface GameState {
   stadium?: { uid: Uid; owner: Player };
   pending?: Prompt;
   lasting: Lasting[];
+  /** Pokémon at full HP when the current attack began (by basic card uid), for "if this Pokémon has full HP" */
+  fullHp?: Uid[];
+  /** each player's last attack, for Copycat */
+  lastAttack?: { 0?: { source: Uid; name: string; turn: number }; 1?: { source: Uid; name: string; turn: number } };
   /** triggered effects waiting to run once the current action is done (see triggers.ts) */
   queue?: Frame[];
   /** what happens once no one is being asked anything: the end-of-turn checkup, then the next turn */

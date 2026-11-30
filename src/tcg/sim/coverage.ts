@@ -3,16 +3,20 @@ import './effects/trainers';
 import './effects/pokemon';
 import './effects/energy';
 import './effects/extras';
+import './effects/older';
+import './effects/older2';
 import './effects/more';
 import { understood } from './effects/compile';
+import { prepareCard } from './effects/compileCard';
 import { effectsOf } from './effects/registry';
 import type { SimCard } from './types';
 
 /** "provides {X} Energy" and nothing else: the plain part every Special Energy has */
-const PROVIDES_ONLY = /^As long as this card is attached to a Pokémon, it provides [^.]* Energy\.?$/;
+const PROVIDES_ONLY = /^(?:As long as this card is attached to a Pokémon, it provides|This card provides|[\w' ]+ provides) [^.]* Energy\.?$/;
 
 /** What isn't simulated on this card: empty when it plays fully */
 export function missing(card: SimCard): string[] {
+  prepareCard(card);
   const fx = effectsOf(card.name);
   if (card.category === 'Pokemon') {
     const out: string[] = [];
@@ -21,7 +25,7 @@ export function missing(card: SimCard): string[] {
     return out;
   }
   if (card.category === 'Trainer') {
-    if (card.trainerType === 'Tool' || card.trainerType === 'Stadium') return fx?.passive || fx?.stadium || (fx?.trainer && card.trainerType === 'Stadium' && !card.effect) ? [] : [card.trainerType];
+    if (card.trainerType === 'Tool' || card.trainerType === 'Stadium') return fx?.passive || fx?.stadium || (card.trainerType === 'Tool' && Object.keys(fx?.abilities ?? {}).length) || (fx?.trainer && card.trainerType === 'Stadium' && !card.effect) ? [] : [card.trainerType];
     return fx?.trainer ? [] : [card.trainerType ?? 'Trainer'];
   }
   if (card.basicEnergy) return [];

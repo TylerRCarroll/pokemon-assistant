@@ -30,6 +30,7 @@ export function describe(s: GameState, db: Db, a: Action): string {
     case 'ability': {
       const slot = slotAt(s, me, a.spot);
       const c = slot && pokemonOf(s, db, slot);
+      if (a.index === -1 && slot?.tool !== undefined) return `Use ${cardOf(s, db, slot.tool).name}'s VSTAR Power (${c?.name ?? '?'})`;
       return `Use ${c?.abilities?.[a.index]?.name ?? 'Ability'} (${c?.name ?? '?'})`;
     }
     case 'handAbility': {

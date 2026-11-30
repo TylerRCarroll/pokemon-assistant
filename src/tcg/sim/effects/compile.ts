@@ -46,12 +46,13 @@ import {
   yes,
 } from './ops';
 import type { Ctx, Step } from './registry';
-import { log } from '../zones';
+import { addCondition, log } from '../zones';
+import { shuffle } from '../rng';
 
-const TYPES = 'Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Metal|Fairy|Dragon|Colorless';
+export const TYPES = 'Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Metal|Fairy|Dragon|Colorless';
 const SYMBOLS: Record<string, string> = { G: 'Grass', R: 'Fire', W: 'Water', L: 'Lightning', P: 'Psychic', F: 'Fighting', D: 'Darkness', M: 'Metal', Y: 'Fairy', N: 'Dragon', C: 'Colorless' };
 const WORDS: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
-const n = (x: string) => WORDS[x.toLowerCase()] ?? Number(x);
+export const n = (x: string) => WORDS[x.toLowerCase()] ?? Number(x);
 
 /** Clean card text: energy symbols to words, no reminder text, straight quotes */
 export function normalize(text: string): string {
@@ -75,6 +76,9 @@ interface Plan {
   /** damage goes to a chosen Pokémon instead of the Active */
   target?: 'chosenAny' | 'chosenBench';
   typeMods: boolean;
+  /** Weakness only, or Resistance only, is skipped */
+  noWeakness?: boolean;
+  noResistance?: boolean;
   modifiers: boolean;
   post: Step[];
 }
@@ -112,9 +116,43 @@ function counter(what: string): ((ctx: Ctx) => number) | undefined {
 }
 
 /** "Basic Fire Energy", "Pokémon", "Basic Pokémon", "Fire Pokémon", "Trainer", "Supporter" */
-function cardTest(what: string): ((c: SimCard) => boolean) | undefined {
+/** "Basic Fire Energy", "Pokémon", "Basic Pokémon", "Fire Pokémon", "Trainer", "Supporter", "Pokémon with 90 HP or less",
+ *  "Supporter and Stadium cards", "Psychic or Dragon Pokémon", "Pokémon V" */
+export function cardTest(what: string): ((c: SimCard) => boolean) | undefined {
   let m: RegExpExecArray | null;
-  const w = what.replace(/ cards?$/, '').trim();
+  const w = what
+    .replace(/^(?:in any combination of |each )/, '')
+    .replace(/, each with (\d+) HP or less$/, ' with $1 HP or less')
+    .replace(/ (?:or|and) (?:a|an) /, ' or ')
+    .replace(/ cards?$/, '')
+    .replace(/ cards? (or|and) /, ' $1 ')
+    .replace(/^basic /, 'Basic ')
+    .trim();
+  // "X and Y" / "X or Y": either kind ("Supporter and Stadium cards", "Psychic or Dragon Pokémon")
+  if ((m = /^(.+?) (?:and|or) (.+)$/.exec(w)) && !/ HP or less$/.test(w) && !/doesn't have/.test(w)) {
+    // "Psychic or Dragon Pokémon": the first part borrows the noun; "Psychic Pokémon and Basic Psychic Energy" doesn't
+    const bare = !/Pokémon|Energy|Trainer|Item|Supporter|Stadium|Tool|card/.test(m[1]);
+    const tail = !bare ? '' : / Pokémon$/.test(m[2]) ? ' Pokémon' : / Energy$/.test(m[2]) ? ' Energy' : '';
+    const [a, b] = [cardTest(m[1] + tail), cardTest(m[2])];
+    if (a && b) return (c) => a(c) || b(c);
+  }
+  if ((m = /^(.+) with (\d+) HP or less$/.exec(w))) {
+    const base = cardTest(m[1]);
+    const hp = Number(m[2]);
+    if (base) return (c) => base(c) && (c.hp ?? 999) <= hp;
+  }
+  if ((m = /^(.+?) that doesn't have a Rule Box$/.exec(w))) {
+    const base = cardTest(m[1]);
+    if (base) return (c) => base(c) && !c.ruleBox;
+  }
+  if ((m = /^(.*?)Pokémon[- ](V|GX|EX|ex|VMAX|VSTAR)$/.exec(w))) {
+    const base = m[1] ? cardTest(`${m[1]}Pokémon`) : (c: SimCard) => c.category === 'Pokemon';
+    const suffix = m[2];
+    if (base) return (c) => base(c) && (c.suffix === suffix || (suffix === 'V' && /^V(MAX|STAR)?$/.test(c.suffix ?? '')));
+  }
+  if ((m = /^Stage (1|2) Pokémon$/.exec(w))) return (c) => c.stage === `Stage${m![1]}`;
+  if (/^Special Energy$/.test(w)) return (c) => c.category === 'Energy' && !c.basicEnergy;
+  if ((m = new RegExp(`^(${TYPES}) Energy$`).exec(w))) return (c) => c.category === 'Energy' && !!c.provides?.includes(m![1] as never);
   if ((m = new RegExp(`^Basic (?:(${TYPES}) )?Energy$`).exec(w))) return basicEnergy(m[1]);
   if (/^Energy$/.test(w)) return (c) => c.category === 'Energy';
   if ((m = new RegExp(`^(Basic |Evolution )?(?:(${TYPES}) )?Pokémon$`).exec(w))) {
@@ -122,7 +160,7 @@ function cardTest(what: string): ((c: SimCard) => boolean) | undefined {
     return (c) => c.category === 'Pokemon' && (!type || !!c.types?.includes(type as never)) && (!stage || (stage === 'Basic ' ? c.stage === 'Basic' : c.stage !== 'Basic'));
   }
   if (/^Trainer$/.test(w)) return (c) => c.category === 'Trainer';
-  if (/^card$/.test(w)) return () => true;
+  if (/^cards?$/.test(w)) return () => true;
   if (/^(Item|Supporter|Stadium|Pokémon Tool)$/.test(w)) return (c) => c.trainerType === (w === 'Pokémon Tool' ? 'Tool' : w);
   return undefined;
 }
@@ -202,7 +240,7 @@ const RULES: Rule[] = [
       discardEnergy('lose'),
     );
   }],
-  [new RegExp(`^Attach (a|up to \\d+|\\d+) (Basic (?:(?:${TYPES}) )?Energy) cards? from your (discard pile|hand|deck) to (this Pokémon|1 of your (?:Benched )?Pokémon)\\.(?: Then, shuffle your deck\\.)?`), (m, p) => {
+  [new RegExp(`^Attach (a|up to \\d+|\\d+) ([Bb]asic (?:(?:${TYPES}) )?Energy|(?:${TYPES}) Energy) cards? from your (discard pile|hand|deck) to (this Pokémon|1 of your (?:Benched )?Pokémon)\\.(?: Then, shuffle your deck\\.)?`), (m, p) => {
     const test = cardTest(m[2])!;
     const from = ({ 'discard pile': 'discard', hand: 'hand', deck: 'deck' } as const)[m[3] as 'hand' | 'deck' | 'discard pile'];
     const max = n(m[1].replace('up to ', ''));
@@ -306,6 +344,81 @@ const RULES: Rule[] = [
       ctx.s.stadium = undefined;
     }));
   }],
+  // older wordings
+  [/^This attack does (\d+) (more )?damage times the amount of Energy attached to (both Active Pokémon|your opponent's Active Pokémon|this Pokémon)\./, (m, p, printed) => {
+    const both = m[3] === 'both Active Pokémon';
+    const theirs = m[3] !== 'this Pokémon';
+    const k = (ctx: Ctx) =>
+      (theirs ? energyOn(ctx, targetAt(ctx.s, foe(ctx), ACTIVE)) : 0) + (both || !theirs ? energyOn(ctx, targetAt(ctx.s, ctx.f.player, ACTIVE)) : 0);
+    p.amount = m[2] ? (ctx) => printed + Number(m[1]) * k(ctx) : (ctx) => Number(m[1]) * k(ctx);
+  }],
+  [/^This (?:attack's )?damage isn't affected by Weakness or Resistance\./, (_m, p) => (p.typeMods = false)],
+  [/^This attack's damage isn't affected by Weakness\./, (_m, p) => (p.noWeakness = true)],
+  [/^This attack's damage isn't affected by Resistance\./, (_m, p) => (p.noResistance = true)],
+  [/^(?:Put this Pokémon and all cards attached to it into your hand|Put this Pokémon and all attached cards into your hand)\./, (_m, p) => p.post.push(act((ctx) => scoopSelf(ctx, 'hand')))],
+  [/^Shuffle this Pokémon and all (?:cards attached to it|attached cards) into your deck\./, (_m, p) => p.post.push(act((ctx) => scoopSelf(ctx, 'deck')))],
+  [/^The Defending Pokémon can't retreat during your opponent's next turn\./, (_m, p) => p.post.push(lasting('cantRetreat', 'oppNextTurn', 'defender'))],
+  [/^If your opponent's (?:Active )?Pokémon is Knocked Out by damage from this attack, take (\d+|1) more Prize cards?\./, (m, p) => p.pre.push(lasting('extraPrize', 'thisTurn', 'player', Number(m[1])))],
+  [/^Discard the top card of your opponent's deck\./, (_m, p) => p.post.push(act((ctx) => opp(ctx).discard.push(...opp(ctx).deck.splice(0, 1))))],
+  [/^Move an Energy from this Pokémon to 1 of your Benched Pokémon\./, (_m, p) =>
+    p.post.push(
+      when(
+        (ctx) => selfEnergy(ctx).length > 0 && me(ctx).bench.length > 0,
+        chooseCards('mv', (ctx) => selfEnergy(ctx), { title: 'Move an Energy', min: 1 }),
+        chooseSpots('mvto', 'me', { title: 'To which Benched Pokémon', filter: (_c, t) => t.spot !== ACTIVE }),
+        act((ctx) => {
+          const [e] = picked(ctx, 'mv');
+          const to = targetAt(ctx.s, ctx.f.player, picked(ctx, 'mvto')[0] ?? -9);
+          const from = selfSlot(ctx);
+          if (e === undefined || !to || !from) return;
+          from.energy.splice(from.energy.indexOf(e), 1);
+          to.slot.energy.push(e);
+        }),
+      ),
+    )],
+  [/^This Pokémon is now (Asleep|Confused|Paralyzed)\./, (m, p) => p.post.push(act((ctx) => selfSlot(ctx) && addCondition(selfSlot(ctx)!, cond(m[1]))))],
+  [/^Your opponent's Active Pokémon is Knocked Out\./, (_m, p) => p.post.push(act((ctx) => {
+    const t = targetAt(ctx.s, foe(ctx), ACTIVE);
+    if (t) t.slot.damage = 9999;
+  }))],
+  [/^Put (\d+) damage counters on your opponent's (Benched )?Pokémon in any way you like\./, (m, p) => {
+    for (let i = 1; i <= Number(m[1]); i++)
+      p.post.push(
+        chooseSpots(`dc${i}`, 'opp', { title: `Damage counter ${i} of ${m[1]}`, filter: m[2] ? (_c, t) => t.spot !== ACTIVE : undefined }),
+        act((ctx) => putCounters(ctx, foe(ctx), picked(ctx, `dc${i}`)[0] ?? -9, 1)),
+      );
+  }],
+  [/^This attack does (\d+) damage to each of your opponent's Pokémon\./, (m, p) => {
+    p.amount = () => 0;
+    p.post.push(act((ctx) => inPlay(ctx.s, foe(ctx)).forEach((x) => damageTo(ctx, foe(ctx), x.spot, Number(m[1])))));
+  }],
+  [/^Heal all damage from (\d+) of your Benched Pokémon\./, (m, p) =>
+    p.post.push(
+      chooseSpots('hb', 'me', { title: `Heal ${m[1]} Benched Pokémon`, min: 0, max: Number(m[1]), filter: (_c, t) => t.spot !== ACTIVE && t.slot.damage > 0 }),
+      act((ctx) => picked(ctx, 'hb').forEach((spot) => {
+        const t = targetAt(ctx.s, ctx.f.player, spot);
+        if (t) t.slot.damage = 0;
+      })),
+    )],
+  [/^You may discard a Stadium in play\./, (_m, p) =>
+    p.post.push(when((ctx) => !!ctx.s.stadium, may('ds', 'Discard the Stadium in play?')), when((ctx) => yes(ctx, 'ds'), act((ctx) => {
+      const st = ctx.s.stadium;
+      if (!st) return;
+      ctx.s.players[st.owner].discard.push(st.uid);
+      ctx.s.stadium = undefined;
+    })))],
+  [/^If your opponent has (\d+) or fewer Prize cards remaining, this attack does (\d+) more damage\./, (m, p) => more(p, Number(m[2]), (ctx) => opp(ctx).prizes.length <= Number(m[1]))],
+  [/^If any of your Pokémon were Knocked Out by damage from an attack (?:from your opponent's Pokémon )?during (?:your opponent's|their) last turn, this attack does (\d+) more damage\./, (m, p) =>
+    more(p, Number(m[1]), (ctx) => me(ctx).lastKo === ctx.s.turn - 1)],
+  [/^Discard a card from your hand\. If you do, draw (\d+) cards\./, (m, p) =>
+    p.post.push(
+      when((ctx) => me(ctx).hand.length > 0, chooseCards('dh', (ctx) => me(ctx).hand, { title: 'Discard a card', min: 1 }), moveCards('dh', 'hand', 'discard'), drawCards(Number(m[1]))),
+    )],
+  [/^Discard your hand\./, (_m, p) => p.post.push(act((ctx) => {
+    me(ctx).discard.push(...me(ctx).hand);
+    me(ctx).hand = [];
+  }))],
+  [/^If you don't have (.+?) on your Bench, this attack does nothing\./, (m, p) => p.pre.push(stopIf((ctx) => !me(ctx).bench.some((b) => pokemonOf(ctx.s, ctx.db, b).name === m[1])))],
   // switching
   [/^Switch this Pokémon with 1 of your Benched Pokémon\./, (_m, p) => p.post.push(...switchSteps())],
   [/^You may switch this Pokémon with 1 of your Benched Pokémon\./, (_m, p) =>
@@ -314,6 +427,22 @@ const RULES: Rule[] = [
   [/^Switch in 1 of your opponent's Benched Pokémon to the Active Spot\./, (_m, p) =>
     p.pre.push(chooseSpots('g', 'opp', { title: 'Switch in', filter: (_c, t) => t.spot !== ACTIVE }), gust('g'))],
 ];
+
+/** Put the attacking Pokémon and everything attached into the hand or the deck */
+function scoopSelf(ctx: Ctx, to: 'hand' | 'deck') {
+  const spot = ctx.f.spot;
+  const p = me(ctx);
+  const slot = spot === undefined ? undefined : spot === ACTIVE ? p.active : p.bench[spot];
+  if (!slot || spot === undefined) return;
+  const cards = [...slot.stack, ...slot.energy, ...(slot.tool !== undefined ? [slot.tool] : [])];
+  if (spot === ACTIVE) p.active = undefined;
+  else p.bench.splice(spot, 1);
+  if (to === 'hand') p.hand.push(...cards);
+  else {
+    p.deck.push(...cards);
+    shuffle(ctx.s, p.deck);
+  }
+}
 
 function more(p: Plan, extra: number, test: (ctx: Ctx) => boolean) {
   const base = p.amount;
@@ -340,7 +469,7 @@ export function compileAttack(text: string | undefined, printed: string | undefi
     const amount = plan.amount(ctx);
     if (plan.target) return 'next';
     if (amount > 0) {
-      const done = damageTo(ctx, foe(ctx), ACTIVE, amount, { typeMods: plan.typeMods, modifiers: plan.modifiers });
+      const done = damageTo(ctx, foe(ctx), ACTIVE, amount, { typeMods: plan.typeMods, modifiers: plan.modifiers, noWeakness: plan.noWeakness, noResistance: plan.noResistance });
       ctx.f.vars.done = done;
       log(ctx.s, `It did ${done} damage.`, ctx.f.player);
     }

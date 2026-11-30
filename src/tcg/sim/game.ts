@@ -4,13 +4,16 @@ import './effects/trainers';
 import './effects/pokemon';
 import './effects/energy';
 import './effects/extras';
+import './effects/older';
+import './effects/older2';
 import './effects/more';
 import { cardOf, isBasicPokemon, pays, pokemonOf, retreatEnergy, top } from './cards';
-import { abilityOff, benchMax, benchRoom, costOf, frozen, maxHp, noConditions, providesOf, retreatCostOf, sources, targetAt, unitsOf } from './mods';
+import { abilityOff, benchMax, benchRoom, costOf, frozen, maxHp, noConditions, providesOf, retreatCostOf, sources, targetAt, toolsOff, unitsOf } from './mods';
 import { effectsOf, programName, register, type AbilityEffect, type Step } from './effects/registry';
 import { answered, chooseOption, may, picked, printedDamage, when, yes } from './effects/ops';
 import { enqueue, played } from './triggers';
 import { compileAttack } from './effects/compile';
+import { prepareCard } from './effects/compileCard';
 import { flip, shuffle } from './rng';
 import {
   benchFromHand,
@@ -50,6 +53,8 @@ export function newGame(db: Db, record: Omit<GameRecord, 'actions'>): GameState 
     rng: record.seed | 0,
     log: [],
   };
+  // cards whose text the compiler can read get their effects now
+  for (const deck of record.decks) for (const id of new Set(deck.cards)) if (db[id]) prepareCard(db[id]);
   record.decks.forEach((deck, i) => {
     const p = s.players[i];
     for (const id of deck.cards) {
@@ -99,6 +104,7 @@ export function canAttack(s: GameState, db: Db, index: number, from?: Spot): boo
   if (from !== undefined && !(attack && copies(s, db) && pays(unitsOf(s, db, { slot, owner: s.current, spot: ACTIVE }), attack.cost ?? []))) return false;
   if (from !== undefined) return true;
   if (attack && s.lasting.some((l) => l.kind === `cantUse:${attack.name}` && l.player === s.current && l.target === slot.stack[0])) return false;
+  if (attack && oncePerGame(attack.name, attack.effect) && s.players[s.current].once?.includes(oncePerGame(attack.name, attack.effect)!)) return false;
   const t = { slot, owner: s.current, spot: ACTIVE };
   return !!attack && pays(unitsOf(s, db, t), costOf(s, db, t, attack.name));
 }
@@ -196,6 +202,11 @@ function listActions(s: GameState, db: Db): Action[] {
     (pokemonOf(s, db, slot).abilities ?? []).forEach((a, index) => {
       if (!abilities[a.name]?.when && canUseAbility(s, db, spot, index, abilities[a.name])) out.push({ type: 'ability', spot, index });
     });
+    // an Ability the Tool gives (Forest Seal Stone)
+    if (slot.tool !== undefined && !toolsOff(s, db, { slot, owner: me, spot })) {
+      const granted = Object.values(effectsOf(cardOf(s, db, slot.tool).name)?.abilities ?? {})[0];
+      if (granted && canUseAbility(s, db, spot, -1, granted)) out.push({ type: 'ability', spot, index: -1 });
+    }
   }
   if (p.active && !s.flags.retreated && p.bench.length && canRetreat(s, me)) {
     const t = { slot: p.active, owner: me, spot: ACTIVE };
@@ -211,11 +222,36 @@ function listActions(s: GameState, db: Db): Action[] {
   return out;
 }
 
+/** "You can't use more than 1 GX attack / VSTAR Power in a game": which limit an attack or Ability falls under */
+export function oncePerGame(name: string, text = ''): 'GX' | 'VSTAR' | undefined {
+  if (/ GX$/.test(name) || /GX attack in a game/.test(text)) return 'GX';
+  if (/VSTAR Power in a game/.test(text)) return 'VSTAR';
+  return undefined;
+}
+
+/** An Ability on a Pokémon, or (index -1) one its Tool gives it (Forest Seal Stone's VSTAR Power) */
+function abilityAt(s: GameState, db: Db, spot: Spot, index: number): { name: string; text: string; card: string; source: Uid } | undefined {
+  const slot = slotAt(s, s.current, spot);
+  if (!slot) return undefined;
+  if (index === -1) {
+    if (slot.tool === undefined) return undefined;
+    const tool = cardOf(s, db, slot.tool);
+    const [name] = Object.keys(effectsOf(tool.name)?.abilities ?? {});
+    return name ? { name, text: tool.effect ?? '', card: tool.name, source: slot.tool } : undefined;
+  }
+  const a = pokemonOf(s, db, slot).abilities?.[index];
+  return a && { name: a.name, text: a.effect, card: pokemonOf(s, db, slot).name, source: top(slot) };
+}
+
 function canUseAbility(s: GameState, db: Db, spot: Spot, index: number, effect?: AbilityEffect): boolean {
   if (!effect) return false;
   const slot = slotAt(s, s.current, spot);
   if (!slot) return false;
   if (effect.once !== false && s.flags.used.includes(`${top(slot)}:${index}`)) return false;
+  const which = abilityAt(s, db, spot, index);
+  const limit = which && oncePerGame(which.name, which.text);
+  if (limit && s.players[s.current].once?.includes(limit)) return false;
+  if (index === -1) return effect.canUse?.(s, db, s.current, spot) ?? true;
   const name = pokemonOf(s, db, slot).abilities?.[index]?.name ?? '';
   if (effect.oncePerName && s.flags.used.includes(`name:${name}`)) return false;
   if (abilityOff(s, db, { slot, owner: s.current, spot }, name)) return false;
@@ -491,7 +527,11 @@ function knockouts(s: GameState, db: Db, byAttack = false): void {
       for (const src of sources(s, db)) prizes += src.passive.prizes?.({ s, db, src }, t) ?? 0;
       if (s.current !== pl) for (const l of s.lasting) if (l.kind === 'extraPrize' && l.player === s.current && spot === ACTIVE) prizes += l.amount ?? 1;
       removeSlot(s, pl, spot);
-      s.players[pl].discard.push(...slotCards(slot));
+      if (s.stadium && cardOf(s, db, s.stadium.uid).name === 'Lost City') {
+        // the Pokémon goes to the Lost Zone; what was attached is discarded
+        s.players[pl].lostZone.push(...slot.stack);
+        s.players[pl].discard.push(...slot.energy, ...(slot.tool !== undefined ? [slot.tool] : []));
+      } else s.players[pl].discard.push(...slotCards(slot));
       s.players[pl].lastKo = s.turn;
       const taker = s.players[other(pl)];
       const n = Math.min(Math.max(0, prizes), taker.prizes.length);
@@ -556,8 +596,16 @@ function playTrainer(s: GameState, db: Db, uid: Uid, spot?: Spot): void {
   }
   if (c.trainerType === 'Stadium') {
     s.flags.stadium = true;
+    const swell = s.stadium && cardOf(s, db, s.stadium.uid).name === 'Chaotic Swell';
     if (s.stadium) s.players[s.stadium.owner].discard.push(s.stadium.uid);
     s.stadium = { uid, owner: me };
+    // Chaotic Swell takes the new Stadium down with it
+    if (swell) {
+      p.discard.push(uid);
+      s.stadium = undefined;
+      log(s, `Chaotic Swell discarded ${c.name} too.`, me);
+      return;
+    }
   } else if (c.trainerType === 'Tool') slotAt(s, me, spot!)!.tool = uid;
   else if (c.trainerType === 'Supporter') s.flags.supporterCard = uid;
   else p.discard.push(uid);
@@ -585,13 +633,14 @@ function retreat(s: GameState, db: Db, to: number, energy: Uid[]): void {
 function activateAbility(s: GameState, db: Db, spot: Spot, index: number): void {
   const me = s.current;
   const slot = slotAt(s, me, spot);
-  const card = slot && pokemonOf(s, db, slot);
-  const ability = card?.abilities?.[index];
-  const effect = ability && abilityOf(card.name, ability.name);
-  if (!slot || !ability || !canUseAbility(s, db, spot, index, effect)) illegal("can't use that Ability");
-  s.flags.used.push(`${top(slot!)}:${index}`, `name:${ability!.name}`);
-  log(s, `Used ${ability!.name}.`, me);
-  run(s, db, { program: programName('ability', card!.name, ability!.name), pc: 0, player: me, source: top(slot!), spot, vars: { after: 'ability' } });
+  const which = abilityAt(s, db, spot, index);
+  const effect = which && abilityOf(which.card, which.name);
+  if (!slot || !which || !canUseAbility(s, db, spot, index, effect)) illegal("can't use that Ability");
+  s.flags.used.push(`${top(slot!)}:${index}`, `name:${which!.name}`);
+  const limit = oncePerGame(which!.name, which!.text);
+  if (limit) s.players[me].once = [...(s.players[me].once ?? []), limit];
+  log(s, `Used ${which!.name}.`, me);
+  run(s, db, { program: programName('ability', which!.card, which!.name), pc: 0, player: me, source: which!.source, spot, vars: { after: 'ability' } });
 }
 
 function handAbility(s: GameState, db: Db, uid: Uid): void {
@@ -625,6 +674,10 @@ function attack(s: GameState, db: Db, index: number, from?: Spot): void {
   const owner = from === undefined ? slot! : s.players[me].bench[from];
   const card = pokemonOf(s, db, owner);
   const atk = card.attacks![index];
+  const limit = oncePerGame(atk.name, atk.effect);
+  if (limit) s.players[me].once = [...(s.players[me].once ?? []), limit];
+  s.lastAttack = { ...s.lastAttack, [me]: { source: top(owner), name: atk.name, turn: s.turn } };
+  s.fullHp = inPlay(s, other(me)).filter((x) => x.slot.damage === 0).map((x) => x.slot.stack[0]);
   log(s, `${card.name} used ${atk.name}.`, me);
   if (slot!.conditions.includes('confused') && !flip(s)) {
     slot!.damage += 30;

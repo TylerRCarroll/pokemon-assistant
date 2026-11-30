@@ -72,6 +72,7 @@ export function simCard(c: TcgCard): SimCard {
       retreat: c.retreat ?? 0,
       prizes: prizesOf(c),
       ruleBox: c.ruleBox,
+      suffix: c.suffix ?? / (GX|EX|ex|V|VMAX|VSTAR|V-UNION)$/.exec(c.name)?.[1] ?? (c.stage === 'VMAX' || c.stage === 'VSTAR' ? c.stage : undefined),
       tera: TERA.has(c.id) || undefined,
     };
   }

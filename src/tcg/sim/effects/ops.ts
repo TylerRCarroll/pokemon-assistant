@@ -366,7 +366,13 @@ function lastingBonus(ctx: Ctx, defender: Target): number {
  * Damage from the effect's attack to a Pokémon: + bonuses, then Weakness and Resistance (Active only), then
  * reductions, then prevention. Returns the damage done.
  */
-export function damageTo(ctx: Ctx, target: Player, spot: Spot, amount: number, opts: { typeMods?: boolean; modifiers?: boolean } = {}): number {
+export function damageTo(
+  ctx: Ctx,
+  target: Player,
+  spot: Spot,
+  amount: number,
+  opts: { typeMods?: boolean; modifiers?: boolean; noWeakness?: boolean; noResistance?: boolean } = {},
+): number {
   const { s, db, f } = ctx;
   const defender = targetAt(s, target, spot);
   const attacker = self(ctx);
@@ -380,8 +386,9 @@ export function damageTo(ctx: Ctx, target: Player, spot: Spot, amount: number, o
     for (const l of s.lasting) if (l.kind === 'weaken' && l.player === f.player && l.target === attacker.slot.stack[0]) d -= l.amount ?? 0;
   }
   if (typeMods && attacker && spot === ACTIVE) {
-    const weaknesses = weaknessOf(s, db, defender);
-    d = applyTypeMods(d, pokemonOf(s, db, attacker.slot).types ?? [], { weaknesses, resistances: pokemonOf(s, db, defender.slot).resistances }, true);
+    const weaknesses = opts.noWeakness ? [] : weaknessOf(s, db, defender);
+    const resistances = opts.noResistance ? [] : pokemonOf(s, db, defender.slot).resistances;
+    d = applyTypeMods(d, pokemonOf(s, db, attacker.slot).types ?? [], { weaknesses, resistances }, true);
   }
   if (modifiers && attacker) {
     for (const src of sources(s, db)) d -= src.passive.taken?.({ s, db, src }, defender, attacker) ?? 0;

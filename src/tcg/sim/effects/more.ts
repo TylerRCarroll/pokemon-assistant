@@ -56,7 +56,7 @@ const hasAbility = (s: GameState, db: Db, t: Target) => (pokemonOf(s, db, t.slot
 const teraInPlay = (s: GameState, db: Db, p: Player) => inPlay(s, p).some((x) => pokemonOf(s, db, x.slot).tera);
 const hideNSneakInDiscard = (ctx: Ctx) => me(ctx).discard.filter((u) => card(ctx, u).abilities?.some((a) => a.name === "Hide 'n' Sneak")).length;
 /** Use an attack of another card (by uid) as this one */
-const callAttack = (source: (ctx: Ctx) => number | undefined, attack: (ctx: Ctx) => string | undefined): Step => (ctx) => {
+export const callAttack = (source: (ctx: Ctx) => number | undefined, attack: (ctx: Ctx) => string | undefined): Step => (ctx) => {
   const uid = source(ctx);
   const name = attack(ctx);
   if (uid === undefined || !name) return 'next';
@@ -66,7 +66,7 @@ const callAttack = (source: (ctx: Ctx) => number | undefined, attack: (ctx: Ctx)
 /** Attacks that use another attack: copying one of these could go round forever, so they can't be copied */
 const COPIES = new Set(['Night Joker', 'Seek Inspiration', 'Gemstone Mimicry']);
 /** Pick one attack of a card in play or in a zone: options are its attacks, the answer goes in vars[name] */
-const pickAttackOf = (name: string, uid: (ctx: Ctx) => number | undefined) =>
+export const pickAttackOf = (name: string, uid: (ctx: Ctx) => number | undefined) =>
   chooseOption(name, 'Choose the attack', (ctx) => {
     const u = uid(ctx);
     return u === undefined ? [] : (card(ctx, u).attacks?.map((a) => a.name) ?? []);
@@ -75,7 +75,7 @@ const pickAttackOf = (name: string, uid: (ctx: Ctx) => number | undefined) =>
     const atk = u === undefined ? undefined : card(ctx, u).attacks?.[i];
     return !!atk && !COPIES.has(atk.name);
   });
-const attackName = (ctx: Ctx, uid: number | undefined, var_: string) => {
+export const attackName = (ctx: Ctx, uid: number | undefined, var_: string) => {
   const [i] = picked(ctx, var_);
   const atk = uid === undefined || i === undefined ? undefined : card(ctx, uid).attacks?.[i];
   return atk && !COPIES.has(atk.name) ? atk.name : undefined;

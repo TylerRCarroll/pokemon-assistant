@@ -8,7 +8,7 @@ import { random } from '../src/tcg/sim/rng';
 import type { DeckList } from '../src/tcg/sim/types';
 
 const dir = 'data-src/tcg/cards/';
-const meta = JSON.parse(readFileSync('data-src/tcg/meta/standard.json', 'utf8')) as MetaFile;
+const meta = JSON.parse(readFileSync(`data-src/tcg/meta/${process.env.FORMAT ?? 'standard'}.json`, 'utf8')) as MetaFile;
 const lists: DeckList[] = meta.archetypes
   .slice(0, 20)
   .map((a) => ({ name: a.name, cards: (a.samples[0]?.cards ?? []).flatMap((c) => Array(c.count).fill(c.id) as string[]) }))

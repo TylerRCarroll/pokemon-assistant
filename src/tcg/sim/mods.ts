@@ -36,6 +36,10 @@ export function sources(s: GameState, db: Db, raw = false): Live[] {
 
 function collect(s: GameState, db: Db, raw: boolean): Live[] {
   const out: Live[] = [];
+  // Hex Maniac: no Abilities at all for a while
+  const hexed = !raw && s.lasting.some((l) => l.kind === 'noAbilities');
+  // Temple of Sinnoh: Special Energy has no effect
+  const temple = !!s.stadium && cardOf(s, db, s.stadium.uid).name === 'Temple of Sinnoh';
   // Abilities and Tools turned off: decided once from the raw list, not once per Pokémon
   const blockers = raw ? [] : collect(s, db, true).filter((src) => src.passive.noAbilities || src.passive.noTools);
   const add = (src: Source) => {
@@ -48,17 +52,18 @@ function collect(s: GameState, db: Db, raw: boolean): Live[] {
       const card = pokemonOf(s, db, slot);
       const t = { slot, owner, spot };
       const ability = card.abilities?.[0]?.name;
-      if (ability && (raw || !blockers.some((src) => src.passive.noAbilities?.({ s, db, src }, t, ability))))
+      if (ability && !hexed && (raw || !blockers.some((src) => src.passive.noAbilities?.({ s, db, src }, t, ability))))
         add({ kind: 'ability', name: card.name, uid: top(slot), owner, slot, spot });
       if (slot.tool !== undefined && (raw || !blockers.some((src) => src.passive.noTools?.({ s, db, src }, t))))
         add({ kind: 'tool', name: cardOf(s, db, slot.tool).name, uid: slot.tool, owner, slot, spot });
-      for (const e of slot.energy) add({ kind: 'energy', name: cardOf(s, db, e).name, uid: e, owner, slot, spot });
+      for (const e of slot.energy) if (!temple || cardOf(s, db, e).basicEnergy) add({ kind: 'energy', name: cardOf(s, db, e).name, uid: e, owner, slot, spot });
     }
   }
   return out;
 }
 
 export function abilityOff(s: GameState, db: Db, t: Target, ability: string): boolean {
+  if (s.lasting.some((l) => l.kind === 'noAbilities')) return true;
   return sources(s, db, true).some((src) => src.passive.noAbilities?.({ s, db, src }, t, ability));
 }
 
@@ -98,7 +103,9 @@ export function retreatCostOf(s: GameState, db: Db, t: Target): number {
 
 /** What one attached Energy card provides */
 export function providesOf(s: GameState, db: Db, t: Target, energy: Uid): Unit[] {
-  const usual = cardOf(s, db, energy).provides ?? ['Colorless'];
+  const card = cardOf(s, db, energy);
+  if (!card.basicEnergy && s.stadium && cardOf(s, db, s.stadium.uid).name === 'Temple of Sinnoh') return ['Colorless'];
+  const usual = card.provides ?? ['Colorless'];
   let out = usual;
   each(s, db, (q, p) => {
     const changed = p.provides?.(q, t, energy, usual);
@@ -136,7 +143,9 @@ export function costOf(s: GameState, db: Db, t: Target, attack: string): EnergyT
 
 /** How many Pokémon a player may have on their Bench: 8 with Area Zero Underdepths and a Tera Pokémon in play */
 export function benchMax(s: GameState, db: Db, player: Player): number {
-  if (s.stadium && cardOf(s, db, s.stadium.uid).name === 'Area Zero Underdepths' && inPlay(s, player).some((x) => pokemonOf(s, db, x.slot).tera)) return 8;
+  const stadium = s.stadium && cardOf(s, db, s.stadium.uid).name;
+  if (stadium === 'Collapsed Stadium') return 4;
+  if (stadium === 'Area Zero Underdepths' && inPlay(s, player).some((x) => pokemonOf(s, db, x.slot).tera)) return 8;
   return 5;
 }
 export const benchRoom = (s: GameState, db: Db, player: Player) => Math.max(0, benchMax(s, db, player) - s.players[player].bench.length);
