@@ -77,6 +77,8 @@ export interface PlayerState {
   lastKo?: number;
   /** once-a-game effects already used (Legacy Energy...) */
   once?: string[];
+  /** Prize cards turned face up (Town Map): the other player knows them */
+  prizesUp?: boolean;
 }
 
 export type Player = 0 | 1;
@@ -188,7 +190,7 @@ export type Action =
   | { type: 'retreat'; to: number; energy: Uid[] }
   | { type: 'ability'; spot: Spot; index: number }
   /** an Ability used from the hand ("if this Pokémon is in your hand") */
-  | { type: 'handAbility'; card: Uid }
+  | { type: 'handAbility'; card: Uid; zone?: 'discard' }
   /** the Stadium in play's "once during each player's turn" effect */
   | { type: 'stadium' }
   /** `from`: use an attack of this Benched Pokémon instead (Mew ex's Memory Helix) */

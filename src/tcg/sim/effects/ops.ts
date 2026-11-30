@@ -395,6 +395,11 @@ export function damageTo(
     for (const l of s.lasting) if (l.kind === 'reduce' && l.player === target && l.target === defender.slot.stack[0]) d -= l.amount ?? 0;
     if (s.lasting.some((l) => l.kind === 'protect' && l.player === target && l.target === defender.slot.stack[0])) d = 0;
     if (isEx(pokemonOf(s, db, attacker.slot)) && s.lasting.some((l) => l.kind === 'protectFromEx' && l.player === target && l.target === defender.slot.stack[0])) d = 0;
+    // Cobalion's Quick Guard: no damage from Basic Pokémon
+    if (attacker.slot.stack.length === 1 && pokemonOf(s, db, attacker.slot).stage === 'Basic' && s.lasting.some((l) => l.kind === 'protectFromBasic' && l.player === target && l.target === defender.slot.stack[0])) d = 0;
+    // Terapagos ex's Crown Opal: no damage from Basic non-Colorless Pokémon
+    const a = pokemonOf(s, db, attacker.slot);
+    if (a.stage === 'Basic' && !a.types?.includes('Colorless') && s.lasting.some((l) => l.kind === 'protectBasicNonColorless' && l.player === target && l.target === defender.slot.stack[0])) d = 0;
     if (attacker && sources(s, db).some((src) => src.passive.prevent?.({ s, db, src }, defender, attacker))) d = 0;
   }
   // Tera Pokémon take no damage from attacks while on the Bench

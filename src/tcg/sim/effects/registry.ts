@@ -31,6 +31,8 @@ export interface AbilityEffect {
   when?: 'benched' | 'evolved';
   /** used from the hand instead of in play; the card is the effect's source */
   fromHand?: (s: GameState, db: Db, player: Player, card: Uid) => boolean;
+  /** used from the discard pile ("if this Pokémon is in your discard pile, you may put it onto your Bench") */
+  fromDiscard?: (s: GameState, db: Db, player: Player, card: Uid) => boolean;
 }
 
 /** A Stadium's "once during each player's turn, that player may ..." */
@@ -104,6 +106,8 @@ export interface Passive {
   survive?: (q: Q, t: Target) => boolean;
   /** during Pokémon Checkup */
   checkup?: (q: Q) => void;
+  /** a Pokémon is about to be Knocked Out (`byAttack`: by damage from the opponent's attack); the card is still there */
+  ko?: (q: Q, t: Target, byAttack: boolean) => void;
   /** a Pokémon was put onto the Bench from the hand */
   benched?: (q: Q, t: Target) => void;
   /** the end of its owner's turn */

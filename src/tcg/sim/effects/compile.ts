@@ -173,7 +173,7 @@ const RULES: Rule[] = [
   // Special Conditions
   [new RegExp(`^Your opponent's Active Pokémon is now (${COND})(?:(?:,| and) (${COND}))?(?: and (${COND}))?\\.`), (m, p) => p.post.push(inflict(...[m[1], m[2], m[3]].filter(Boolean).map(cond)))],
   [
-    new RegExp(`^Flip a coin\\. If heads, your opponent's Active Pokémon is now ((?:${COND})(?: and (?:${COND}))?)\\.(?: If tails, (?:it|your opponent's Active Pokémon) is now ((?:${COND})(?: and (?:${COND}))?)\\.)?`),
+    new RegExp(`^Flip a coin\\. If heads, (?:your opponent's Active Pokémon|the Defending Pokémon) is now ((?:${COND})(?: and (?:${COND}))?)\\.(?: If tails, (?:it|your opponent's Active Pokémon) is now ((?:${COND})(?: and (?:${COND}))?)\\.)?`),
     (m, p) => {
       p.pre.push(flipCoins('c', 1));
       p.post.push(when((ctx) => heads(ctx, 'c') > 0, inflict(...conds(m[1]))));
@@ -182,6 +182,12 @@ const RULES: Rule[] = [
   ],
   // coins
   [/^Flip a coin\. If tails, this attack does nothing\./, (_m, p) => (p.pre.push(flipCoins('c', 1), stopIf((ctx) => heads(ctx, 'c') === 0)))],
+  [/^Flip a coin\. If heads, this attack does (\d+) more damage\. If tails, this Pokémon does (\d+) damage to itself\./, (m, p) => {
+    p.pre.push(flipCoins('c', 1));
+    const base = p.amount;
+    p.amount = (ctx) => base(ctx) + (heads(ctx, 'c') ? Number(m[1]) : 0);
+    p.post.push(when((ctx) => heads(ctx, 'c') === 0, act((ctx) => selfSlot(ctx) && (selfSlot(ctx)!.damage += Number(m[2])))));
+  }],
   [/^Flip a coin\. If heads, this attack does (\d+) more damage\./, (m, p) => {
     p.pre.push(flipCoins('c', 1));
     const base = p.amount;
@@ -213,6 +219,14 @@ const RULES: Rule[] = [
   [/^If your opponent's Active Pokémon (?:already )?has (?:any )?damage counters on it, this attack does (\d+) more damage\./, (m, p) => more(p, Number(m[1]), (ctx) => (targetAt(ctx.s, foe(ctx), ACTIVE)?.slot.damage ?? 0) > 0)],
   [/^If this Pokémon has (?:any )?damage counters on it, this attack does (\d+) more damage\./, (m, p) => more(p, Number(m[1]), (ctx) => (selfSlot(ctx)?.damage ?? 0) > 0)],
   [new RegExp(`^If your opponent's Active Pokémon is (${COND}), this attack does (\\d+) more damage\\.`), (m, p) => more(p, Number(m[2]), (ctx) => !!targetAt(ctx.s, foe(ctx), ACTIVE)?.slot.conditions.includes(cond(m[1])))],
+  [/^If you have a Stadium in play, this attack does (\d+) more damage\./, (m, p) => more(p, Number(m[1]), (ctx) => ctx.s.stadium?.owner === ctx.f.player)],
+  [/^If your opponent has (\d+) or more Benched Pokémon, this attack does (\d+) more damage\./, (m, p) => more(p, Number(m[2]), (ctx) => opp(ctx).bench.length >= Number(m[1]))],
+  [/^If this Pokémon has at least (\d+) extra Energy attached(?: to it)? \(in addition to this attack's cost\), this attack does (\d+) more damage\./, (m, p) =>
+    more(p, Number(m[2]), (ctx) => {
+      const t = self(ctx);
+      const atk = t && pokemonOf(ctx.s, ctx.db, t.slot).attacks?.find((a) => ctx.f.program.endsWith(`|${a.name}`));
+      return !!t && energyOn(ctx, t) >= (atk?.cost?.length ?? 0) + Number(m[1]);
+    })],
   [/^If you have exactly (\d+) Prize cards? remaining, this attack does (\d+) more damage\./, (m, p) => more(p, Number(m[2]), (ctx) => me(ctx).prizes.length === Number(m[1]))],
   // damage rules
   [/^This attack's damage isn't affected by Weakness or Resistance\./, (_m, p) => (p.typeMods = false)],
@@ -230,7 +244,7 @@ const RULES: Rule[] = [
   [/^During your opponent's next turn, attacks used by the Defending Pokémon do (\d+) less damage(?: \(before applying Weakness and Resistance\))?\./, (m, p) => p.post.push(lasting('weaken', 'oppNextTurn', 'defender', Number(m[1])))],
   [/^During your opponent's next turn, they can't play any Item cards from their hand\./, (_m, p) => p.post.push(lasting('noItems', 'oppNextTurn', 'opponent'))],
   // energy
-  [new RegExp(`^Discard (an|a|\\d+|all) (?:(${TYPES}) )?Energy (?:cards? )?from this Pokémon\\.`), (m, p) => {
+  [new RegExp(`^Discard (an|a|\\d+|all) (?:(${TYPES}) )?Energy (?:cards? )?(?:from|attached to) this Pokémon\\.`), (m, p) => {
     const type = m[2];
     p.post.push(
       act((ctx) => {
@@ -284,10 +298,15 @@ const RULES: Rule[] = [
   [/^Draw (a|\d+|\w+) cards?\./, (m, p) => p.post.push(drawCards(n(m[1])))],
   [/^Discard the top (\d+|a) cards? of your opponent's deck\./, (m, p) => p.post.push(act((ctx) => opp(ctx).discard.push(...opp(ctx).deck.splice(0, n(m[1])))))],
   [/^Discard the top (\d+|a) cards? of your deck\./, (m, p) => p.post.push(act((ctx) => me(ctx).discard.push(...me(ctx).deck.splice(0, n(m[1])))))],
-  [/^(?:You may search|Search) your deck for (a|an|up to \d+|\d+) (.+?) and put (?:it|them) (into your hand|onto your Bench)\. Then, shuffle your deck\./, (m, p) => {
+  [new RegExp(`^(?:You may search|Search) your deck for (a|an|up to \\d+) ((?:[Bb]asic )?(?:(?:${TYPES}) )?Energy) cards? and attach (?:it|them) to this Pokémon\\. Then, shuffle your deck\\.`), (m, p) => {
+    const test = cardTest(m[2]);
+    if (!test) throw new Error('search');
+    p.post.push(chooseCards('sa', matching(deckOf, test), { title: `Choose ${m[1]} ${m[2]}`, max: n(m[1].replace('up to ', '')), seen: deckOf }), attachCards('sa', 'deck', 'self'), shuffleDeck);
+  }],
+  [/^(?:You may search|Search) your deck for (a|an|up to \d+|\d+|any number of) (.+?) and put (?:it|them) (into your hand|onto your Bench)\. Then, shuffle your deck\./, (m, p) => {
     const test = cardTest(m[2].replace(/,? reveal (?:it|them),?$/, ''));
     if (!test) throw new Error('search');
-    const max = n(m[1].replace('up to ', ''));
+    const max = m[1] === 'any number of' ? 60 : n(m[1].replace('up to ', ''));
     const bench = m[3] === 'onto your Bench';
     p.post.push(
       chooseCards('s', matching(deckOf, test), { title: `Choose ${m[1]} ${m[2]}`, max: bench ? (ctx) => Math.min(max, 5 - me(ctx).bench.length) : max, seen: deckOf }),
@@ -408,7 +427,7 @@ const RULES: Rule[] = [
       ctx.s.stadium = undefined;
     })))],
   [/^If your opponent has (\d+) or fewer Prize cards remaining, this attack does (\d+) more damage\./, (m, p) => more(p, Number(m[2]), (ctx) => opp(ctx).prizes.length <= Number(m[1]))],
-  [/^If any of your Pokémon were Knocked Out by damage from an attack (?:from your opponent's Pokémon )?during (?:your opponent's|their) last turn, this attack does (\d+) more damage\./, (m, p) =>
+  [/^If any of your Pokémon were Knocked Out (?:by damage from an attack )?(?:from your opponent's Pokémon )?during (?:your opponent's|their) last turn, this attack does (\d+) more damage\./, (m, p) =>
     more(p, Number(m[1]), (ctx) => me(ctx).lastKo === ctx.s.turn - 1)],
   [/^Discard a card from your hand\. If you do, draw (\d+) cards\./, (m, p) =>
     p.post.push(

@@ -147,7 +147,7 @@ const RULES: Rule[] = [
     p.checks.push((s, _db, pl) => s.players[pl].bench.length > 0);
     add(p, chooseSpots('sw', 'me', { title: 'Switch in', filter: (_c, t) => t.spot !== ACTIVE }), switchMine('sw'));
   }],
-  [/^(?:Switch 1 of your opponent's Benched Pokémon with their Active Pokémon|Switch in 1 of your opponent's Benched Pokémon to the Active Spot)\./i, (_m, p) => {
+  [/^(?:Switch 1 of your opponent's Benched Pokémon with (?:their|his or her) Active Pokémon|Switch in 1 of your opponent's Benched Pokémon to the Active Spot)\./i, (_m, p) => {
     p.checks.push((s, _db, pl) => s.players[other(pl)].bench.length > 0);
     add(p, chooseSpots('g', 'opp', { title: 'Switch in', filter: (_c, t) => t.spot !== ACTIVE }), gust('g'));
   }],
@@ -180,6 +180,33 @@ const RULES: Rule[] = [
               attachCards('e', from, 'to'),
             ]),
     );
+  }],
+  [/^Discard (?:a|any) Stadium(?: card)? in play\./i, (_m, p) =>
+    add(p, act((ctx) => {
+      const st = ctx.s.stadium;
+      if (!st) return;
+      ctx.s.players[st.owner].discard.push(st.uid);
+      ctx.s.stadium = undefined;
+    }))],
+  [/^Discard an Energy attached to your opponent's Active Pokémon\./i, (_m, p) => {
+    p.checks.push((s, _db, pl) => (s.players[other(pl)].active?.energy.length ?? 0) > 0);
+    add(p, chooseCards('oe', (ctx) => opp(ctx).active?.energy ?? [], { title: 'Discard an Energy', min: 1 }), act((ctx) => {
+      const o = opp(ctx).active;
+      const [u] = picked(ctx, 'oe');
+      if (!o || u === undefined) return;
+      o.energy.splice(o.energy.indexOf(u), 1);
+      opp(ctx).discard.push(u);
+    }));
+  }],
+  // "discard a Fire Energy card from your hand. If you do, ..."
+  [/^(?:you may )?discard (a|an) (.+?) from your hand\. If you do, /i, (m, p) => {
+    const t = test(m[2]);
+    p.checks.push((s, db, pl) => s.players[pl].hand.some((u) => t(db[s.cards[u]])));
+    p.steps.push(chooseCards('dc', matching(handOf, t), { title: `Discard ${m[1]} ${m[2]}`, min: 1 }), moveCards('dc', 'hand', 'discard'));
+    p.cond = (ctx) => picked(ctx, 'dc').length > 0;
+  }],
+  [/^If you attached Energy to a Pokémon in this way, /i, (_m, p) => {
+    p.cond = (ctx) => picked(ctx, 'e').length > 0;
   }],
   // coins and conditions on the next sentence
   [/^Flip a coin\. If heads, /i, (_m, p) => {
@@ -243,7 +270,11 @@ const asPlayer = (text: string) =>
     .replace(/\btheir (deck|hand|Bench|discard pile|Active Pokémon|Benched Pokémon|Pokémon)\b/g, 'your $1')
     .replace(/\bthey\b/g, 'you')
     .replace(/\byou shuffles\b/g, 'shuffle')
-    .replace(/\byou (searches|puts|draws|discards)\b/g, (_m, v: string) => `you ${v.slice(0, -1)}`);
+    .replace(/\bIf they do\b/g, 'If you do')
+    .replace(/\byou (searches|puts|draws|discards|reveals|attaches)\b/g, (_m, v: string) => `you ${v.replace(/es$|s$/, (x) => (x === 'es' && /(ch|sh)es$/.test(v) ? '' : ''))}`)
+    .replace(/\byou (search|put|draw|discard|reveal|attach)(e?)s\b/g, 'you $1')
+    .replace(/\b(reveals|puts) it\b/g, (_m, v: string) => `${v.slice(0, -1)} it`)
+    .replace(/\byou (search|shuffle|put|draw|attach) /g, '$1 ')
 
 export function compileStadium(card: SimCard): { trainer: TrainerEffect; stadium?: { steps: Step[]; canUse?: (s: GameState, db: Db, p: Player) => boolean } } | undefined {
   const text = normalize(card.effect ?? '');
@@ -268,9 +299,9 @@ export function compileAbility(text: string): AbilityEffect | undefined {
     return '';
   });
   let m: RegExpExecArray | null;
-  if ((m = /^Once during your turn(?: \(before your attack\))?, (?:if this Pokémon is in the Active Spot, |if this Pokémon is on your Bench, |if any of your Pokémon were Knocked Out during your opponent's last turn, )?you may (.+)$/i.exec(t))) {
+  if ((m = /^Once during your turn(?: \(before your attack\))?, (?:if this Pokémon is (?:in the Active Spot|your Active Pokémon), |if this Pokémon is on your Bench, |if any of your Pokémon were Knocked Out during your opponent's last turn, )?you may (.+)$/i.exec(t))) {
     once = true;
-    if (/if this Pokémon is in the Active Spot/.test(t)) checks.push((_s, _db, _p, spot) => spot === ACTIVE);
+    if (/if this Pokémon is (?:in the Active Spot|your Active Pokémon)/.test(t)) checks.push((_s, _db, _p, spot) => spot === ACTIVE);
     if (/if this Pokémon is on your Bench/.test(t)) checks.push((_s, _db, _p, spot) => spot !== ACTIVE);
     if (/if any of your Pokémon were Knocked Out during your opponent's last turn/.test(t)) checks.push((s, _db, p) => s.players[p].lastKo === s.turn - 1);
     t = m[1];
@@ -298,7 +329,12 @@ export function compileAbility(text: string): AbilityEffect | undefined {
 export function compilePassiveAbility(text: string): Passive | undefined {
   const t = normalize(text);
   const mine = (q: { src: { owner: Player } }, owner: Player) => q.src.owner === owner;
-  if (/^Prevent all damage done to your Benched Pokémon by (?:your opponent's attacks|attacks from your opponent's Pokémon)\.$/.test(t))
+  let m0: RegExpExecArray | null;
+  if (/^If this Pokémon has any Energy attached(?: to it)?, it has no Retreat Cost\.$/.test(t)) return { retreat: (q, x) => (q.src.slot === x.slot && x.slot.energy.length ? -99 : 0) };
+  if (/^If this Pokémon has no Energy attached, it has no Retreat Cost\.$/.test(t)) return { retreat: (q, x) => (q.src.slot === x.slot && !x.slot.energy.length ? -99 : 0) };
+  if ((m0 = /^If this Pokémon has any Energy attached, it takes (\d+) less damage from attacks\.$/.exec(t)))
+    return { taken: (q, d) => (q.src.slot === d.slot && d.slot.energy.length ? Number(m0![1]) : 0) };
+  if (/^Prevent all damage done to your Benched Pokémon by (?:your opponent's attacks|attacks from your opponent's Pokémon|attacks)\.$/.test(t))
     return { prevent: (q, d, a) => mine(q, d.owner) && a.owner !== d.owner && d.spot !== ACTIVE };
   if (/^As long as this Pokémon is on your Bench, prevent all damage done to this Pokémon by attacks(?: \(both yours and your opponent's\))?\.$/.test(t))
     return { prevent: (q, d) => q.src.slot === d.slot && d.spot !== ACTIVE };

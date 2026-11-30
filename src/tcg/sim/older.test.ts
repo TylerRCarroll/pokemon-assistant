@@ -130,6 +130,48 @@ describe('rule-changing Stadiums and Supporters', () => {
   });
 });
 
+describe('more hooks', () => {
+  it('Gengar comes back from the discard pile with 3 damage counters', () => {
+    const s = scene({ active: 'Zacian V' }, { active: 'Zacian V' });
+    s.players[0].discard.push(s.cards.push('swsh11-066') - 1);
+    const back = legalActions(s, db).find((a) => a.type === 'handAbility' && a.zone === 'discard');
+    expect(back).toBeDefined();
+    apply(s, db, back!);
+    expect(name(s, s.players[0].bench[0].stack[0])).toBe('Gengar');
+    expect(s.players[0].bench[0].damage).toBe(30);
+    expect(legalActions(s, db).some((a) => a.type === 'handAbility')).toBe(false);
+  });
+
+  it('Gift Energy draws up to 7 when its Pokémon is Knocked Out by an attack', () => {
+    const s = scene({ active: 'Zacian V', energy: ['Basic Metal Energy', 'Basic Metal Energy', 'Basic Metal Energy'] }, { active: 'Tapu Lele GX', bench: ['Zacian V'] });
+    s.players[1].active!.energy.push(s.cards.push(id('Gift Energy')) - 1);
+    s.players[1].deck = Array.from({ length: 10 }, () => s.cards.push(id('Basic Psychic Energy')) - 1);
+    s.players[1].active!.damage = 160;
+    apply(s, db, { type: 'attack', index: 0 });
+    expect(s.players[1].hand.length).toBe(7);
+  });
+
+  it('Escape Board lets an Asleep Pokémon retreat', () => {
+    const s = scene({ active: 'Zacian V', bench: ['Tapu Lele GX'], tool: 'Escape Board', energy: ['Basic Metal Energy'] }, { active: 'Zacian V' });
+    s.players[0].active!.conditions = ['asleep'];
+    expect(legalActions(s, db).some((a) => a.type === 'retreat')).toBe(true);
+  });
+
+  it('Town Map shows the Prize cards, so the AI stops guessing them', async () => {
+    const { guess } = await import('./ai/players');
+    const s = scene({ active: 'Zacian V' }, { active: 'Zacian V' });
+    s.players[1].prizesUp = true;
+    const c = guess(s, db, 0, { rng: 3 });
+    expect(c.players[1].prizes).toEqual(s.players[1].prizes);
+  });
+
+  it("Bell of Silence stops Pokémon with Abilities coming down next turn", () => {
+    const s = scene({ active: 'Zacian V', hand: ['Tapu Lele GX'] }, { active: 'Zacian V' });
+    s.lasting.push({ kind: 'noAbilityPokemon', player: 0, until: s.turn });
+    expect(legalActions(s, db).some((a) => a.type === 'bench')).toBe(false);
+  });
+});
+
 describe('real Expanded and GLC lists', () => {
   for (const format of ['expanded', 'glc'] as const) {
     it(`plays random ${format} games to the end`, () => {

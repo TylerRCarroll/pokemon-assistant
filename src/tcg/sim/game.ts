@@ -6,6 +6,8 @@ import './effects/energy';
 import './effects/extras';
 import './effects/older';
 import './effects/older2';
+import './effects/older3';
+import './effects/older4';
 import './effects/more';
 import { cardOf, isBasicPokemon, pays, pokemonOf, retreatEnergy, top } from './cards';
 import { abilityOff, benchMax, benchRoom, costOf, frozen, maxHp, noConditions, providesOf, retreatCostOf, sources, targetAt, toolsOff, unitsOf } from './mods';
@@ -125,6 +127,7 @@ export function canPlayTrainer(s: GameState, db: Db, uid: Uid, spot?: Spot): boo
   if (c.trainerType === 'Supporter' && (s.flags.supporter || (s.turn === 1 && !effects?.firstTurn))) return false;
   if (sources(s, db).some((src) => src.passive.blockTrainer?.({ s, db, src }, s.current, uid))) return false;
   if (c.trainerType === 'Item' && s.lasting.some((l) => l.kind === 'noItems' && l.player === s.current)) return false;
+  if (s.lasting.some((l) => l.player === s.current && (l.kind === 'noTrainers' || (l.kind === 'noStadiums' && c.trainerType === 'Stadium')))) return false;
   if (c.trainerType === 'Stadium') {
     if (s.flags.stadium) return false;
     if (s.stadium && cardOf(s, db, s.stadium.uid).name === c.name) return false;
@@ -176,21 +179,28 @@ function listActions(s: GameState, db: Db): Action[] {
   for (const uid of p.hand) {
     const c = cardOf(s, db, uid);
     if (c.category === 'Pokemon') {
+      // Bell of Silence: no Pokémon with an Ability from the hand this turn
+      if (c.abilities?.length && s.lasting.some((l) => l.kind === 'noAbilityPokemon' && l.player === me)) continue;
       if (isBasicPokemon(c) && benchRoom(s, db, me) > 0) once(`bench ${c.id}`, { type: 'bench', card: uid });
       for (const spot of spots) if (canEvolve(s, db, uid, spot)) once(`evolve ${c.id} ${spot}`, { type: 'evolve', card: uid, spot });
     } else if (c.category === 'Energy') {
-      if (!s.flags.energy) for (const spot of spots) once(`attach ${c.id} ${spot}`, { type: 'attach', card: uid, spot });
+      const blocked = !c.basicEnergy && s.lasting.some((l) => l.kind === 'noSpecialEnergy' && l.player === me);
+      if (!s.flags.energy && !blocked) for (const spot of spots) once(`attach ${c.id} ${spot}`, { type: 'attach', card: uid, spot });
     } else if (c.trainerType === 'Tool') {
       for (const spot of spots) if (canPlayTrainer(s, db, uid, spot)) once(`tool ${c.id} ${spot}`, { type: 'trainer', card: uid, spot });
     } else if (canPlayTrainer(s, db, uid)) once(`trainer ${c.id}`, { type: 'trainer', card: uid });
   }
-  for (const uid of p.hand) {
-    const c = cardOf(s, db, uid);
-    if (c.category !== 'Pokemon' || seen.has(`hand ${c.id}`)) continue;
-    const fx = effectsOf(c.name)?.abilities ?? {};
-    for (const a of c.abilities ?? []) {
-      const e = fx[a.name];
-      if (e?.fromHand && !(e.oncePerName && s.flags.used.includes(`name:${a.name}`)) && e.fromHand(s, db, me, uid)) once(`hand ${c.id}`, { type: 'handAbility', card: uid });
+  for (const [zone, cards] of [['hand', p.hand], ['discard', p.discard]] as const) {
+    for (const uid of cards) {
+      const c = cardOf(s, db, uid);
+      if (c.category !== 'Pokemon' || seen.has(`${zone} ${c.id}`)) continue;
+      const fx = effectsOf(c.name)?.abilities ?? {};
+      for (const a of c.abilities ?? []) {
+        const e = fx[a.name];
+        const allowed = zone === 'hand' ? e?.fromHand : e?.fromDiscard;
+        if (!allowed || (e!.oncePerName && s.flags.used.includes(`name:${a.name}`)) || s.flags.used.includes(`${uid}:zone`) || abilitiesHexed(s)) continue;
+        if (allowed(s, db, me, uid)) once(`${zone} ${c.id}`, zone === 'hand' ? { type: 'handAbility', card: uid } : { type: 'handAbility', card: uid, zone });
+      }
     }
   }
   if (s.stadium && !s.flags.used.includes('stadium')) {
@@ -208,7 +218,7 @@ function listActions(s: GameState, db: Db): Action[] {
       if (granted && canUseAbility(s, db, spot, -1, granted)) out.push({ type: 'ability', spot, index: -1 });
     }
   }
-  if (p.active && !s.flags.retreated && p.bench.length && canRetreat(s, me)) {
+  if (p.active && !s.flags.retreated && p.bench.length && canRetreat(s, me, db)) {
     const t = { slot: p.active, owner: me, spot: ACTIVE };
     const energy = retreatEnergy(s, db, p.active, retreatCost(s, db, me), (e) => providesOf(s, db, t, e).length);
     if (energy) p.bench.forEach((_, to) => out.push({ type: 'retreat', to, energy }));
@@ -258,9 +268,14 @@ function canUseAbility(s: GameState, db: Db, spot: Spot, index: number, effect?:
   return effect.canUse?.(s, db, s.current, spot) ?? true;
 }
 
-function canRetreat(s: GameState, player: Player): boolean {
+const abilitiesHexed = (s: GameState) => s.lasting.some((l) => l.kind === 'noAbilities');
+
+function canRetreat(s: GameState, player: Player, db?: Db): boolean {
   const slot = s.players[player].active;
-  if (!slot || slot.conditions.some((c) => c === 'asleep' || c === 'paralyzed')) return false;
+  if (!slot) return false;
+  // Escape Board lets a Pokémon retreat even while Asleep or Paralyzed
+  const board = db && slot.tool !== undefined && cardOf(s, db, slot.tool).name === 'Escape Board';
+  if (!board && slot.conditions.some((c) => c === 'asleep' || c === 'paralyzed')) return false;
   return !s.lasting.some((l) => l.kind === 'cantRetreat' && l.player === player && l.target === slot.stack[0]);
 }
 const abilityOf = (name: string, ability: string) => effectsOf(name)?.abilities?.[ability];
@@ -368,7 +383,7 @@ export function apply(s: GameState, db: Db, a: Action): void {
     case 'attack':
       return attack(s, db, a.index, a.from);
     case 'handAbility':
-      return handAbility(s, db, a.card);
+      return handAbility(s, db, a.card, a.zone);
     case 'stadium':
       return stadiumAction(s, db);
     case 'end':
@@ -526,7 +541,10 @@ function knockouts(s: GameState, db: Db, byAttack = false): void {
       let prizes = card.prizes ?? 1;
       for (const src of sources(s, db)) prizes += src.passive.prizes?.({ s, db, src }, t) ?? 0;
       if (s.current !== pl) for (const l of s.lasting) if (l.kind === 'extraPrize' && l.player === s.current && spot === ACTIVE) prizes += l.amount ?? 1;
+      for (const src of sources(s, db)) if (src.slot === slot) src.passive.ko?.({ s, db, src }, t, byAttack && pl !== s.current);
       removeSlot(s, pl, spot);
+      // a KO effect may have taken the Pokémon elsewhere already (Splash Energy)
+      if (!slot.stack.length) continue;
       if (s.stadium && cardOf(s, db, s.stadium.uid).name === 'Lost City') {
         // the Pokémon goes to the Lost Zone; what was attached is discarded
         s.players[pl].lostZone.push(...slot.stack);
@@ -618,7 +636,7 @@ function retreat(s: GameState, db: Db, to: number, energy: Uid[]): void {
   const p = s.players[me];
   const slot = p.active;
   if (!slot || s.flags.retreated || !p.bench[to]) illegal("can't retreat");
-  if (!canRetreat(s, me)) illegal('this Pokémon can’t retreat');
+  if (!canRetreat(s, me, db)) illegal('this Pokémon can’t retreat');
   if (energy.some((e) => !slot!.energy.includes(e))) illegal('that Energy isn’t attached');
   const units = energy.reduce((n, e) => n + providesOf(s, db, { slot: slot!, owner: me, spot: ACTIVE }, e).length, 0);
   if (units < retreatCost(s, db, me)) illegal('not enough Energy to retreat');
@@ -643,15 +661,17 @@ function activateAbility(s: GameState, db: Db, spot: Spot, index: number): void 
   run(s, db, { program: programName('ability', which!.card, which!.name), pc: 0, player: me, source: which!.source, spot, vars: { after: 'ability' } });
 }
 
-function handAbility(s: GameState, db: Db, uid: Uid): void {
+function handAbility(s: GameState, db: Db, uid: Uid, zone: 'hand' | 'discard' = 'hand'): void {
   const me = s.current;
   const c = cardOf(s, db, uid);
-  const ability = (c.abilities ?? []).find((a) => effectsOf(c.name)?.abilities?.[a.name]?.fromHand);
+  const pick = (a: { name: string }) => effectsOf(c.name)?.abilities?.[a.name]?.[zone === 'hand' ? 'fromHand' : 'fromDiscard'];
+  const ability = (c.abilities ?? []).find(pick);
   const e = ability && effectsOf(c.name)?.abilities?.[ability.name];
-  if (!s.players[me].hand.includes(uid) || !ability || !e?.fromHand?.(s, db, me, uid) || (e.oncePerName && s.flags.used.includes(`name:${ability.name}`)))
+  const allowed = zone === 'hand' ? e?.fromHand : e?.fromDiscard;
+  if (!s.players[me][zone].includes(uid) || !ability || !allowed?.(s, db, me, uid) || (e!.oncePerName && s.flags.used.includes(`name:${ability.name}`)))
     illegal("can't use that Ability");
-  s.flags.used.push(`name:${ability!.name}`);
-  log(s, `Used ${ability!.name} from their hand.`, me);
+  s.flags.used.push(`name:${ability!.name}`, `${uid}:zone`);
+  log(s, `Used ${ability!.name} from their ${zone === 'hand' ? 'hand' : 'discard pile'}.`, me);
   run(s, db, { program: programName('ability', c.name, ability!.name), pc: 0, player: me, source: uid, vars: { after: 'ability' } });
 }
 

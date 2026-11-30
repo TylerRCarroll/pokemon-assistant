@@ -3,6 +3,7 @@
 import { cardOf, pokemonOf, top } from './cards';
 import { effectsOf, type Passive, type Q, type Source, type Target } from './effects/registry';
 import { inPlay, slotAt } from './zones';
+import { ACTIVE } from './types';
 import type { Db, GameState, Player, Slot, Spot, Uid, Unit } from './types';
 import type { EnergyType, TypeMod } from '../types';
 
@@ -64,6 +65,8 @@ function collect(s: GameState, db: Db, raw: boolean): Live[] {
 
 export function abilityOff(s: GameState, db: Db, t: Target, ability: string): boolean {
   if (s.lasting.some((l) => l.kind === 'noAbilities')) return true;
+  // Canceling Cologne: the opponent's Active Pokémon, this turn
+  if (t.spot === ACTIVE && s.lasting.some((l) => l.kind === 'noAbilitiesActive' && l.player === t.owner)) return true;
   return sources(s, db, true).some((src) => src.passive.noAbilities?.({ s, db, src }, t, ability));
 }
 
@@ -145,6 +148,9 @@ export function costOf(s: GameState, db: Db, t: Target, attack: string): EnergyT
 export function benchMax(s: GameState, db: Db, player: Player): number {
   const stadium = s.stadium && cardOf(s, db, s.stadium.uid).name;
   if (stadium === 'Collapsed Stadium') return 4;
+  // Eternatus VMAX's Eternal Zone: all Darkness Pokémon, up to 8 on the Bench
+  const all = inPlay(s, player).map((x) => pokemonOf(s, db, x.slot));
+  if (all.some((c) => c.name === 'Eternatus VMAX') && all.every((c) => c.types?.includes('Darkness'))) return 8;
   if (stadium === 'Area Zero Underdepths' && inPlay(s, player).some((x) => pokemonOf(s, db, x.slot).tera)) return 8;
   return 5;
 }

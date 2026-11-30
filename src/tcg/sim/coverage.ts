@@ -5,6 +5,8 @@ import './effects/energy';
 import './effects/extras';
 import './effects/older';
 import './effects/older2';
+import './effects/older3';
+import './effects/older4';
 import './effects/more';
 import { understood } from './effects/compile';
 import { prepareCard } from './effects/compileCard';

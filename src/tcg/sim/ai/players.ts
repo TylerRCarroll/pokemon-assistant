@@ -45,8 +45,9 @@ export function guess(s: GameState, db: Db, viewer: Player, r: Rng): GameState {
       at += sizes[i];
     });
   };
-  redeal(viewer, ['deck', 'prizes']);
-  redeal(other(viewer), ['deck', 'hand', 'prizes']);
+  // face-up Prize cards (Town Map) are known
+  redeal(viewer, c.players[viewer].prizesUp ? ['deck'] : ['deck', 'prizes']);
+  redeal(other(viewer), c.players[other(viewer)].prizesUp ? ['deck', 'hand'] : ['deck', 'hand', 'prizes']);
   // future coin flips and shuffles are unknown too
   c.rng = Math.floor(roll(r) * 2 ** 31);
   return c;
