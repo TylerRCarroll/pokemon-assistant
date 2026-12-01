@@ -41,13 +41,16 @@ const gen9 = () =>
     [mon('gen9', 'Snorlax', ['Body Slam', 'Rest']), mon('gen9', 'Gengar', ['Shadow Ball', 'Sludge Bomb'])],
   );
 
+/** Showdown stamps each turn with the clock ("|t:|..."): two runs a second apart differ there and nowhere else */
+const untimed = (log: string[]) => log.filter((l) => !l.startsWith('|t:|'));
+
 describe('battle engine', () => {
   it('runs a seeded battle to the end, and replays it exactly from its decisions', () => {
     const s = playOut(BattleSession.start(gen9()));
     expect(s.ended).toBe(true);
     expect(['p1', 'p2']).toContain(s.winner);
     const again = BattleSession.replay(s.setup, s.decisions);
-    expect(again.log()).toEqual(s.log());
+    expect(untimed(again.log())).toEqual(untimed(s.log()));
     // and rewinding to an earlier point gives that point
     const early = BattleSession.replay(s.setup, s.decisions, 1);
     expect(early.turn).toBe(2);
@@ -250,6 +253,6 @@ describe('an unlimited bag', () => {
     expect(s.bagLeft('p1', 'potion')).toBe(Infinity);
     expect(s.log().filter((l) => /used a Potion/.test(l)).length).toBeGreaterThan(0);
     // and replays the same way
-    expect(BattleSession.replay(s.setup, s.decisions).log()).toEqual(s.log());
+    expect(untimed(BattleSession.replay(s.setup, s.decisions).log())).toEqual(untimed(s.log()));
   });
 });

@@ -52,7 +52,8 @@ jobs:
               ["data-src/tcg/index.json", (d) => d.cards.length, "cards"],
               ["data-src/tcg/prices.json", (d) => Object.keys(d.cards).length, "priced cards"],
             ];
-            // popular decks move with the calendar, so only a collapse counts (under half last week's lists)
+            // popular decks move with the calendar, so only a collapse counts (under half of last week’s lists)
+            // (no straight apostrophes in this script: it sits inside a single-quoted shell string)
             for (const f of ["standard", "expanded", "glc"]) {
               const file = `data-src/tcg/meta/${f}.json`;
               const now = JSON.parse(fs.readFileSync(file, "utf8")).lists;

@@ -107,7 +107,9 @@ describe('carrying a battle over into the next', () => {
     expect(after[2].hp).toBe(s.side('p1').pokemon.find((p) => p.name === 'Garchomp')!.maxhp);
     // a battle with carried-in state replays the same way
     s.submit({ p1: { kind: 'move', move: 1 }, p2: { kind: 'move', move: 1 } });
-    expect(BattleSession.replay(s.setup, s.decisions).log()).toEqual(s.log());
+    // Showdown stamps each turn with the clock ("|t:|..."): ignore those, they differ between runs a second apart
+    const untimed = (log: string[]) => log.filter((l) => !l.startsWith('|t:|'));
+    expect(untimed(BattleSession.replay(s.setup, s.decisions).log())).toEqual(untimed(s.log()));
   });
 });
 
