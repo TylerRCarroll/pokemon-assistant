@@ -1,5 +1,5 @@
 // The game board: both sides' Pokémon, the viewer's hand, what they can do, and any question they're being asked
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { card as cardBox } from '../../../components/ui';
 import { cardOf, pokemonOf, top } from '../../../tcg/sim/cards';
 import { actionCard, describe, spotName } from '../../../tcg/sim/describe';
@@ -384,9 +384,19 @@ function SetupPicker({ s, db, tcg, player, onDone }: { s: GameState; db: Db; tcg
 function PromptPanel({ s, db, tcg, prompt, onAnswer }: { s: GameState; db: Db; tcg: TcgData; prompt: Prompt; onAnswer: (a: Action) => void }) {
   const [picks, setPicks] = useState<number[]>([]);
   const zoom = useZoom();
+  // a question needs an answer before anything else happens: bring it into view
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // after the screen settles (a closing pop-up can cancel a scroll started now); instant, so nothing interrupts it
+    const frame = requestAnimationFrame(() => {
+      const r = panel.current?.getBoundingClientRect();
+      if (r && (r.top < 0 || r.bottom > window.innerHeight)) panel.current?.scrollIntoView({ block: 'center' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   if (prompt.kind === 'promote') {
     return (
-      <section className={`${cardBox} space-y-2 p-2 text-sm`}>
+      <section ref={panel} className={`${cardBox} space-y-2 border-2 border-blue-500 p-2 text-sm`}>
         <div className="font-semibold">Choose your new Active Pokémon</div>
         <div className="flex flex-wrap gap-2">
           {s.players[prompt.player].bench.map((b, i) => (
@@ -418,11 +428,18 @@ function PromptPanel({ s, db, tcg, prompt, onAnswer }: { s: GameState; db: Db; t
   const ok = picks.length >= prompt.min && picks.length <= prompt.max;
   const seen = (prompt.seen ?? []).filter((u) => !prompt.options.includes(u));
   return (
-    <section className={`${cardBox} space-y-2 border-blue-400 p-2 text-sm dark:border-blue-600`}>
+    <section ref={panel} className={`${cardBox} space-y-2 border-2 border-blue-500 p-2 text-sm`}>
       <div className="font-semibold">{prompt.title}</div>
       <div className="text-xs text-slate-500">
         {prompt.min === prompt.max ? `Choose ${prompt.max}` : `Choose ${prompt.min ? `${prompt.min} to ` : 'up to '}${prompt.max}`}
+        {prompt.from !== 'options' && ': tap a card to read it, then "Choose this".'}
       </div>
+      {prompt.from !== 'options' && picks.length > 0 && (
+        <div className="text-xs">
+          Chosen:{' '}
+          {picks.map((o) => (prompt.from === 'cards' ? cardOf(s, db, o).name : spotName(s, db, prompt.owner!, o))).join(', ')}
+        </div>
+      )}
       {prompt.from === 'options' ? (
         <div className="flex flex-wrap gap-1">
           {prompt.options.map((o) => (
@@ -468,8 +485,8 @@ function PromptPanel({ s, db, tcg, prompt, onAnswer }: { s: GameState; db: Db; t
         </div>
       )}
       {prompt.from !== 'options' && (
-        <button className={primary} disabled={!ok} onClick={() => onAnswer({ type: 'choose', player: prompt.player, picks })}>
-          {picks.length || prompt.min > 0 ? 'Confirm' : 'Choose nothing'}
+        <button className={picks.length || prompt.min > 0 ? primary : button} disabled={!ok} onClick={() => onAnswer({ type: 'choose', player: prompt.player, picks })}>
+          {picks.length ? `Confirm ${picks.length} ${picks.length === 1 ? 'choice' : 'choices'}` : prompt.min > 0 ? 'Confirm' : 'Take nothing'}
         </button>
       )}
     </section>

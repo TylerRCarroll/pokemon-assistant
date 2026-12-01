@@ -190,7 +190,7 @@ export const moveCards =
       const names = uids.map((u) => card(ctx, u).name).join(', ');
       const where = { hand: 'into their hand', discard: 'in the discard pile', deck: 'into their deck', deckBottom: 'on the bottom of their deck', bench: 'onto the Bench', lostZone: 'in the Lost Zone' }[to];
       log(ctx.s, `Put ${names} ${where}.`, ctx.f.player);
-    }
+    } else if (from === 'deck' && (to === 'hand' || to === 'bench')) log(ctx.s, 'Took nothing from the deck.', ctx.f.player);
     if (to === 'deck') shuffle(ctx.s, p.deck);
     return 'next';
   };
